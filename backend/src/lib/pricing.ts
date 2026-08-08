@@ -1,4 +1,4 @@
-import { ADDON_PRICES, MIN_ORDER_PRICE } from "../../../shared/pricing.js";
+import { ADDON_PRICES, MIN_ORDER_PRICE } from "../../shared/pricing.js";
 
 export function computeServerPrice(
   serviceBasePrice: number,

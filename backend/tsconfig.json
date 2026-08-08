@@ -9,7 +9,10 @@
     "skipLibCheck": true,
     "outDir": "dist",
     "rootDir": ".",
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@shared/*": ["./shared/*"]
+    }
   },
-  "include": ["src/**/*.ts", "prisma/**/*.ts", "../shared/**/*.ts"]
+  "include": ["src/**/*.ts", "prisma/**/*.ts", "shared/**/*.ts"]
 }

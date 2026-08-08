@@ -43,10 +43,10 @@ export default fp(
             await request.jwtVerify();
           } else if (request.cookies?.accessToken) {
             // Verify token from cookie
-            const decoded = fastify.jwt.verify<{ sub: string; email: string; fullName: string; role: string }>(
+            const decoded = fastify.jwt.verify<{ sub: string; email: string; fullName: string; role: UserRole }>(
               request.cookies.accessToken
             );
-            request.user = decoded;
+            request.user = decoded as any;
           } else {
             throw new Error('No token provided');
           }

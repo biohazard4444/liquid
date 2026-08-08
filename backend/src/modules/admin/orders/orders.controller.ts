@@ -920,7 +920,7 @@ export async function updateOrderFullController(
   }
 
   if (Object.keys(updateData).length === 0) {
-    return reply.code(200).send(serializeOrderAdmin(existing))
+    return reply.code(200).send(serializeOrderAdmin(existing as any))
   }
 
   const order = await request.server.prisma.order.update({
