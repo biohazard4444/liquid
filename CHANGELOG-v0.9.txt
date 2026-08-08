@@ -1,0 +1,119 @@
+========================================
+ LIQUID v0.9 — Changelog
+ Дата: 24 июля 2026
+========================================
+
+## Что сделано в этой сессии
+
+### 1. Очистка структуры проекта
+- Удалена папка liquid-site/ (пустой шаблон Next.js 16)
+- Удалена папка nasha/ (случайные файлы)
+- Удалены SUMMARY.md, README.md, LICENSE, CHANGELOG.md (GitHub-only)
+- Удалён .gitignore
+- Документация перенесена в docs/:
+  - CONTRIBUTING.md
+  - DESIGN-CONCEPT.md
+  - FRONTEND-FIGMA-SPECS.md
+  - MCP.md
+  - PLUGINS.md
+  - TROUBLESHOOTING.md
+  - ARCHITECTURE.md
+  - QA-AUDIT-2026-07-19.md
+
+### 2. Очистка мёртвого кода (frontend)
+- Удалены components/ui/card.tsx и badge.tsx (не используются)
+- Удалены lib/mocks/ (auth.json, orders.json, services.json)
+- Удалены lib/types/analytics.ts (не используется)
+- Очищены неиспользуемые экспорты:
+  - scroll-reveal.tsx (Stagger, StaggerItem, HoverScale)
+  - loader.tsx (экспорт Loader)
+  - YandexMetrika.tsx (trackEvent, trackFormSubmit, trackPhoneClick, trackMessengerClick)
+  - lib/admin/auth.ts (refreshToken, logout, getMe)
+  - lib/admin/cold-calls.ts (getColdCall, updateColdCall, importColdCalls, getColdCallStats)
+  - lib/types/order.ts (UpdateOrderInput)
+- Удалён мёртвый код в lib/api/services.ts (generateUUID, localOrder fallback)
+- Удалён дублированный serviceNames в lib/api/services.ts
+
+### 3. Рефакторинг общих функций (frontend)
+- Создан lib/utils.ts с общими функциями:
+  - formatDate(), shortId(), formatPrice()
+  - orderStatusConfig, callStatusConfig, callStatusLabels, coldCallStatusConfig
+- Обновлены компоненты для использования общих функций:
+  - OrdersLedger.tsx
+  - WorkingTable.tsx
+  - OrdersTable.tsx
+  - CallsTable.tsx
+
+### 4. Рефакторинг сериализаторов (backend)
+- Создан lib/serializers.ts с общими функциями:
+  - serializeDecimal()
+  - serializeService(), serializeTier()
+  - serializeOrderPublic(), serializeOrderAdmin()
+- Обновлены контроллеры:
+  - modules/services/services.controller.ts
+  - modules/admin/services/services.controller.ts
+  - modules/admin/orders/orders.controller.ts
+  - modules/orders/orders.controller.ts
+
+### 5. Оптимизация данных (backend)
+- Создан constants/addons.ts с общими данными:
+  - ADDON_NAMES (названия допуслуг)
+  - ADDON_PRICES (цены допуслуг)
+  - SERVICE_PRICES (цены основных услуг)
+  - PRICE_MAP (объединённая карта цен)
+- Обновлены файлы для использования общих данных:
+  - services/telegram.service.ts
+  - services/telegram-bot.ts
+  - services/telegram-client-bot.ts
+  - modules/orders/orders.controller.ts
+
+### 6. Исправление PrismaClient (backend)
+- Боты теперь используют общий синглтон из lib/prisma.ts
+- Убраны отдельные new PrismaClient() в telegram-bot.ts и telegram-client-bot.ts
+
+### 7. Исправление багов (backend)
+- Убран hardcoded chat ID "8399717738" в telegram-bot.ts
+- Добавлен API_INTERNAL_URL в config/env.ts
+- Исправлен hardcoded localhost в telegram-client-bot.ts
+- Удалён debug route в auth.routes.ts
+- Добавлены недостающие emoji в telegram-client-bot.ts
+- Добавлен комментарий по enum mismatch (callStatus vs coldLeadStatus)
+
+### 8. Исправление багов (frontend)
+- Исправлена проблема с ScrollReveal (whileInView не срабатывал)
+  - Заменено на CSS-анимацию animate-fade-in-up
+- Добавлен API_BASE экспорт из lib/api/client.ts
+- order/[id]/page.tsx теперь использует api.get() вместо raw fetch
+- Убран hardcoded пароль из AdminLogin.tsx
+- Заменены <a> на <Link> для внутренних ссылок
+- Убран "use client" из consent/page.tsx и privacy/page.tsx
+- Стандартизирован padding (pt-24 sm:pt-32)
+- Исправлено автозаполнение Telegram в checkout
+- Исправлено отображение "Дата и время" в order/[id]
+
+### 9. Обновление AGENTS.md
+- Единый файл контекста проекта
+- Таблица BLOCK-ID для всех 32 блоков
+- Правила доступа (клиент vs админ vs shared)
+- Контекст из CLAUDE.md (стек, API, цены, флоу)
+
+### 10. Настройка MCP
+- Очищен .mcp.json (оставлены только нужные серверы):
+  - prisma, context7, playwright, sqlite, figma, chrome-devtools
+
+### Итого
+- Удалено: ~15 файлов
+- Создано: 3 новых файла (utils.ts, serializers.ts, addons.ts)
+- Обновлено: ~25 файлов
+- Исправлено: 12 проблем кодовой базы
+
+### Структура v0.9
+liquid-v0.9/
+├── AGENTS.md              # Контекст проекта
+├── docker-compose.yml     # Docker
+├── .mcp.json              # MCP (6 серверов)
+├── .mimocode/
+├── frontend/              # Next.js 15
+├── backend/               # Fastify
+├── shared/                # Общие данные (pricing)
+└── docs/                  # Документация

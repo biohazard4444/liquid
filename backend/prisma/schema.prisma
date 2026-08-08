@@ -1,0 +1,363 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// For production, change provider to "postgresql" and update DATABASE_URL
+// Run: npx prisma migrate deploy
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  WORKER
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum CallbackPreference {
+  ASAP
+  MORNING
+  AFTERNOON
+  EVENING
+  CUSTOM
+}
+
+enum CallStatus {
+  NOT_CONTACTED
+  NOT_REACHED
+  CONFIRMED
+  CANCELLED_CLIENT
+  IN_PROGRESS
+}
+
+enum CallProcessStatus {
+  NEW
+  CALLBACK
+  DECLINED
+  ACCEPTED
+}
+
+enum ColdLeadStatus {
+  NOT_CONTACTED
+  IN_PROGRESS
+  DECLINED
+  SUCCESSFUL
+  CALL_BACK
+}
+
+enum ExpenseCategory {
+  WORKER_WAGE
+  MATERIALS
+  TRANSPORT
+  RENT
+  OTHER
+}
+
+model User {
+  id                String         @id @default(uuid())
+  email             String         @unique
+  passwordHash      String         @map("password_hash")
+  fullName          String         @map("full_name")
+  role              UserRole       @default(MANAGER)
+  isActive          Boolean        @default(true) @map("is_active")
+  lastLoginAt       DateTime?      @map("last_login_at")
+  assignedOrders    Order[]        @relation("OrderAssignee")
+  assignedColdCalls ColdCall[]     @relation("ColdCallAssignee")
+  coldCallNotes     ColdCallNote[]
+  refreshTokens     RefreshToken[]
+  workerProfile     Worker?
+  promoCodes        PromoCode[]
+  expenses          Expense[]
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Service {
+  id              String               @id @default(uuid())
+  slug            String               @unique
+  title           String
+  summary         String
+  description     String?
+  basePrice       Decimal              @map("base_price")
+  currency        String               @default("RUB")
+  durationMinutes Int?                 @map("duration_minutes")
+  isActive        Boolean              @default(true) @map("is_active")
+  sortOrder       Int                  @default(0) @map("sort_order")
+  pricingRules    Json?                @map("pricing_rules")
+  tiers           ServicePricingTier[]
+  orders          Order[]
+  coldCalls       ColdCall[]
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("services")
+}
+
+model ServicePricingTier {
+  id          String   @id @default(uuid())
+  serviceId   String   @map("service_id")
+  service     Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  label       String
+  description String?
+  price       Decimal
+  unit        String
+  minValue    Int?     @map("min_value")
+  maxValue    Int?     @map("max_value")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([serviceId, sortOrder])
+  @@map("service_pricing_tiers")
+}
+
+model Order {
+  id                 String             @id @default(uuid())
+  displayId          String             @unique @map("display_id")
+  serviceId          String?            @map("service_id")
+  service            Service?           @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  serviceSlug        String             @map("service_slug")
+  serviceTitle       String             @map("service_title")
+  propertyType       String?            @map("property_type")
+  areaValue          Int?               @map("area_value")
+  areaUnit           String             @default("m²") @map("area_unit")
+  rooms              Int?
+  bathrooms          Int?
+  scheduledStart     DateTime           @map("scheduled_start")
+  scheduledEnd       DateTime?          @map("scheduled_end")
+  cleaningStartedAt  DateTime?          @map("cleaning_started_at")
+  cleaningFinishedAt DateTime?          @map("cleaning_finished_at")
+  timezone           String             @default("UTC")
+  customerName       String             @map("customer_name")
+  customerPhone      String             @map("customer_phone")
+  customerEmail      String?            @map("customer_email")
+  telegramUsername   String?            @map("telegram_username")
+  telegramUserId     String?            @map("telegram_user_id")
+  telegramProfileUrl String?            @map("telegram_profile_url")
+  addressLine1       String?            @map("address_line_1")
+  addressLine2       String?            @map("address_line_2")
+  city               String?
+  state              String?
+  postalCode         String?            @map("postal_code")
+  callbackPreference CallbackPreference @default(ASAP) @map("callback_preference")
+  callbackStart      DateTime?          @map("callback_start")
+  callbackEnd        DateTime?          @map("callback_end")
+  status             OrderStatus        @default(NEW)
+  cancelReason       String?            @map("cancel_reason")
+  callStatus         CallStatus         @default(NOT_CONTACTED) @map("call_status")
+  callProcessStatus  CallProcessStatus  @default(NEW) @map("call_process_status")
+  nextFollowUpAt     DateTime?          @map("next_follow_up_at")
+  quotedPrice        Decimal?           @map("quoted_price")
+  currency           String             @default("RUB")
+  managerNotes       String?            @map("manager_notes")
+  source             String             @default("website")
+  sourceDetail       String?            @map("source_detail")
+  utmSource          String?            @map("utm_source")
+  utmCampaign        String?            @map("utm_campaign")
+  utmMedium          String?            @map("utm_medium")
+  addons             Json?              @default("[]")
+  comment            String?
+  reviewRating       Int?               @map("review_rating")
+  reviewComment      String?            @map("review_comment")
+  assignedToId       String?            @map("assigned_to_id")
+  assignedTo         User?              @relation("OrderAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  workers            OrderWorker[]
+  expenses           Expense[]
+  promoCodeId        String?            @map("promo_code_id")
+  promoCode          PromoCode?         @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  promoDiscount      Decimal?           @map("promo_discount")
+  promoCommission    Decimal?           @map("promo_commission")
+  teamBudget         Decimal?           @map("team_budget")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  @@index([status, scheduledStart])
+  @@index([callStatus])
+  @@index([callProcessStatus])
+  @@index([scheduledStart])
+  @@index([createdAt])
+  @@index([customerPhone])
+  @@index([telegramUsername])
+  @@index([source])
+  @@map("orders")
+}
+
+model ColdCall {
+  id                  String         @id @default(uuid())
+  source              String?
+  sourceRef           String?        @map("source_ref")
+  companyName         String?        @map("company_name")
+  contactName         String?        @map("contact_name")
+  phone               String
+  email               String?
+  telegramUsername    String?        @map("telegram_username")
+  telegramProfileUrl  String?        @map("telegram_profile_url")
+  potentialServiceId  String?        @map("potential_service_id")
+  potentialService    Service?       @relation(fields: [potentialServiceId], references: [id], onDelete: SetNull)
+  status              ColdLeadStatus @default(NOT_CONTACTED)
+  preferredCallbackAt DateTime?      @map("preferred_callback_at")
+  lastContactedAt     DateTime?      @map("last_contacted_at")
+  nextFollowUpAt      DateTime?      @map("next_follow_up_at")
+  assignedToId        String?        @map("assigned_to_id")
+  assignedTo          User?          @relation("ColdCallAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  notes               ColdCallNote[]
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
+
+  @@index([status, nextFollowUpAt])
+  @@index([assignedToId, status])
+  @@index([phone])
+  @@index([createdAt])
+  @@map("cold_calls")
+}
+
+model ColdCallNote {
+  id         String    @id @default(uuid())
+  coldCallId String    @map("cold_call_id")
+  coldCall   ColdCall  @relation(fields: [coldCallId], references: [id], onDelete: Cascade)
+  managerId  String?   @map("manager_id")
+  manager    User?     @relation(fields: [managerId], references: [id], onDelete: SetNull)
+  body       String
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([coldCallId, createdAt])
+  @@map("cold_call_notes")
+}
+
+// ─── Workers (исполнители) ───────────────────────────────────────────────────
+
+model Worker {
+  id          String        @id @default(uuid())
+  name        String
+  phone       String?
+  email       String?       @unique
+  telegram    String?       @map("telegram")
+  isActive    Boolean       @default(true) @map("is_active")
+  userId      String?       @unique @map("user_id")
+  user        User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  assignments OrderWorker[]
+  expenses    Expense[]
+
+  @@map("workers")
+}
+
+model OrderWorker {
+  id        String   @id @default(uuid())
+  orderId   String   @map("order_id")
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  workerId  String   @map("worker_id")
+  worker    Worker   @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  payType   String   @default("fixed") @map("pay_type")
+  payValue  Decimal  @default(0) @map("pay_value")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([orderId, workerId])
+  @@index([orderId])
+  @@index([workerId])
+  @@map("order_workers")
+}
+
+// ─── Audit Log (логи изменений) ─────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  action     String
+  actorId    String?  @map("actor_id")
+  actorName  String?  @map("actor_name")
+  changes    Json?
+  meta       Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([entityType, createdAt])
+  @@map("audit_logs")
+}
+
+// ─── Promo Codes (промокоды) ─────────────────────────────────────────────────
+
+model PromoCode {
+  id              String    @id @default(uuid())
+  code            String    @unique
+  description     String?
+
+  discountType    String    @default("fixed") @map("discount_type")
+  discountValue   Decimal   @default(0) @map("discount_value")
+
+  commissionType  String    @default("fixed") @map("commission_type")
+  commissionValue Decimal   @default(0) @map("commission_value")
+
+  maxUses         Int?      @map("max_uses")
+  useCount        Int       @default(0) @map("use_count")
+  expiresAt       DateTime? @map("expires_at")
+
+  isActive        Boolean   @default(true) @map("is_active")
+
+  orders          Order[]
+
+  createdBy       String?   @map("created_by")
+  creator         User?     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@index([code])
+  @@index([isActive])
+  @@map("promo_codes")
+}
+
+// ─── Refresh Token (session management) ─────────────────────────────────────────
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique @map("token_hash")
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ─── Expenses (расходы) ──────────────────────────────────────────────────────
+
+model Expense {
+  id           String          @id @default(uuid())
+  category     ExpenseCategory
+  amount       Decimal
+  currency     String          @default("RUB")
+  description  String
+  date         DateTime
+  recordedById String          @map("recorded_by_id")
+  recordedBy   User            @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  orderId      String?         @map("order_id")
+  order        Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  workerId     String?         @map("worker_id")
+  worker       Worker?         @relation(fields: [workerId], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@index([date])
+  @@index([recordedById])
+  @@map("expenses")
+}

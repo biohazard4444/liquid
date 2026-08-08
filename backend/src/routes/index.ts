@@ -1,0 +1,37 @@
+import type { FastifyPluginAsync } from "fastify";
+import { authRoutes } from "../modules/auth/auth.routes.js";
+import { adminOrdersRoutes } from "../modules/admin/orders/orders.routes.js";
+import { adminServicesRoutes } from "../modules/admin/services/services.routes.js";
+import { adminColdCallRoutes } from "../modules/admin/cold-calls/cold-calls.routes.js";
+import { adminAnalyticsRoutes } from "../modules/admin/analytics/analytics.routes.js";
+import { adminWorkerRoutes } from "../modules/admin/workers/workers.routes.js";
+import { adminAuditRoutes } from "../modules/admin/audit/audit.routes.js";
+import { adminUserRoutes } from "../modules/admin/users/users.routes.js";
+import { workerRoutes } from "../modules/worker/worker.routes.js";
+import { publicOrdersRoutes } from "../modules/orders/orders.routes.js";
+import { publicServicesRoutes } from "../modules/services/services.routes.js";
+import { healthRoutes } from "./health.js";
+import { slotsRoutes } from "../modules/slots/slots.routes.js";
+import { configRoutes } from "../modules/config/config.routes.js";
+import { adminPromoCodeRoutes, publicPromoCodeRoutes } from "../modules/admin/promocodes/promocodes.routes.js";
+import { adminExpensesRoutes } from "../modules/admin/expenses/expenses.routes.js";
+
+export const apiRoutes: FastifyPluginAsync = async (app) => {
+  await app.register(healthRoutes, { prefix: "/health" });
+  await app.register(configRoutes, { prefix: "/config" });
+  await app.register(slotsRoutes, { prefix: "/slots" });
+  await app.register(publicServicesRoutes, { prefix: "/services" });
+  await app.register(publicOrdersRoutes, { prefix: "/orders" });
+  await app.register(publicPromoCodeRoutes, { prefix: "/promocodes" });
+  await app.register(authRoutes, { prefix: "/auth" });
+  await app.register(adminOrdersRoutes, { prefix: "/admin/orders" });
+  await app.register(adminServicesRoutes, { prefix: "/admin/services" });
+  await app.register(adminColdCallRoutes, { prefix: "/admin/cold-calls" });
+  await app.register(adminAnalyticsRoutes, { prefix: "/admin/analytics" });
+  await app.register(adminWorkerRoutes, { prefix: "/admin/workers" });
+  await app.register(adminAuditRoutes, { prefix: "/admin/audit-logs" });
+  await app.register(adminUserRoutes, { prefix: "/admin/users" });
+  await app.register(adminPromoCodeRoutes, { prefix: "/admin/promocodes" });
+  await app.register(adminExpensesRoutes, { prefix: "/admin/expenses" });
+  await app.register(workerRoutes, { prefix: "/worker" });
+};

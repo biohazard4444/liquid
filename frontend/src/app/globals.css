@@ -1,0 +1,285 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Montserrat:wght@200;300;400;500;600&display=swap");
+
+@layer base {
+  :root {
+    /* ── Accent color (matches tailwind.config.ts) ────────────────────── */
+    --accent: #6fb6ed;
+    --accent-hover: #5aa0de;
+
+    /* ── Icon sizes (Apple HIG) ─────────────────────────────────────── */
+    --icon-micro: 16px;   /* списки, меню, статус-индикаторы */
+    --icon-sm: 18px;      /* текстовые строки, поля ввода */
+    --icon-md: 24px;      /* таб-бары, кнопки, навигация */
+    --icon-lg: 32px;      /* медиаплееры, крупные экшены */
+
+    /* ── Bounding boxes (иконка + оптический паддинг) ───────────────── */
+    --bbox-micro: 20px;   /* 16 + 2px padding each side */
+    --bbox-sm: 22px;      /* 18 + 2px */
+    --bbox-md: 28px;      /* 24 + 4px — даёт 44px touch зону при использовании с gap */
+    --bbox-lg: 36px;      /* 32 + 4px */
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: "Montserrat", "Inter", system-ui, sans-serif;
+    background-color: #E5E7EB;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  button[aria-label] {
+    aspect-ratio: auto;
+    min-width: auto;
+  }
+}
+
+@layer components {
+  .logo-text {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 200;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+  }
+
+  .logo-subtitle {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: lowercase;
+  }
+
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* ── Icon bounding boxes ───────────────────────────────────────────── */
+  .icon-micro {
+    width: var(--bbox-micro);
+    height: var(--bbox-micro);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-micro svg,
+  .icon-micro img {
+    width: var(--icon-micro);
+    height: var(--icon-micro);
+  }
+
+  .icon-sm {
+    width: var(--bbox-sm);
+    height: var(--bbox-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-sm svg,
+  .icon-sm img {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .icon-md {
+    width: var(--bbox-md);
+    height: var(--bbox-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-md svg,
+  .icon-md img {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .icon-lg {
+    width: var(--bbox-lg);
+    height: var(--bbox-lg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-lg svg,
+  .icon-lg img {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  .section-padding {
+    @apply py-16 px-4 sm:px-6 md:py-20 md:px-8 lg:py-24 lg:px-10;
+  }
+
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .scroll-reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .scroll-reveal.revealed .stagger-child {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stagger-child {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  }
+}
+
+@layer utilities {
+  .text-display-responsive {
+    @apply text-display-mobile md:text-display-desktop;
+  }
+
+  .text-h2-responsive {
+    @apply text-h2-mobile md:text-h2-desktop;
+  }
+}
+
+/* ── Mobile input overrides ──────────────────────────────────────── */
+@media (max-width: 767px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.stepper-input),
+  textarea,
+  select,
+  .date-picker-trigger {
+    height: 48px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: #E5E7EB;
+    box-shadow: none;
+  }
+  textarea {
+    height: auto;
+  }
+}
+
+/* Range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: #D1D5DB;
+  border-radius: 1px;
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 3px solid #E5E7EB;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 3px solid #E5E7EB;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* Liquid intro ripple ring */
+@keyframes ripple-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* ── Fade-in-up animation (CSS-only, works without viewport detection) ──── */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+.animate-delay-100 { animation-delay: 0.1s; }
+.animate-delay-200 { animation-delay: 0.2s; }
+.animate-delay-300 { animation-delay: 0.3s; }
+
+/* Logo shimmer sweep — soft light glint left to right */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-sweep {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 45%,
+    rgba(255, 255, 255, 0.7) 50%,
+    rgba(255, 255, 255, 0.5) 55%,
+    transparent 100%
+  );
+  animation: shimmer 3s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+/* DateTimePicker scrollbar hide */
+.dp-scroll::-webkit-scrollbar { display: none; }
+.dp-scroll { scrollbar-width: none; }

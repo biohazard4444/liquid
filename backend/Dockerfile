@@ -1,0 +1,41 @@
+FROM node:20-alpine AS base
+
+# Install dependencies only
+FROM base AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY prisma ./prisma/
+RUN npm ci
+
+# Generate Prisma client
+RUN npx prisma generate
+
+# Build
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+# Production
+FROM base AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 liquid
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/prisma ./prisma
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/package.json ./
+
+# Keep SQLite database directory writable
+RUN mkdir -p /app/prisma && chown -R liquid:nodejs /app/prisma
+
+USER liquid
+
+EXPOSE 4000
+
+CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed && node dist/server.js"]
