@@ -3,8 +3,8 @@ FROM node:20-alpine AS base
 # Install dependencies only
 FROM base AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
-COPY prisma ./prisma/
+COPY backend/package.json backend/package-lock.json ./
+COPY backend/prisma ./prisma/
 RUN npm ci
 
 # Generate Prisma client
@@ -14,7 +14,10 @@ RUN npx prisma generate
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY backend/ .
+COPY shared/ /shared/
+# Allow imports outside package root for shared module
+RUN sed -i 's/"moduleResolution": "NodeNext"/"moduleResolution": "bundler"/' tsconfig.json
 RUN npm run build
 
 # Production
