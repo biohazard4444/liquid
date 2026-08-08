@@ -17,7 +17,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY backend/ .
 COPY shared/ /shared/
 # Allow imports outside package root for shared module
-RUN sed -i 's/"moduleResolution": "NodeNext"/"moduleResolution": "bundler"/' tsconfig.json
+RUN sed -i 's/"module": "NodeNext"/"module": "ESNext"/' tsconfig.json && \
+    sed -i 's/"moduleResolution": "NodeNext"/"moduleResolution": "bundler"/' tsconfig.json
 RUN npm run build
 
 # Production
