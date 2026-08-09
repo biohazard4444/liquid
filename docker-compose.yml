@@ -1,4 +1,16 @@
 services:
+  nginx:
+    build:
+      context: ./nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - internal
+    restart: unless-stopped
+
   backend:
     build:
       context: .
@@ -6,7 +18,7 @@ services:
     expose:
       - "4000"
     env_file:
-      - ./backend/.env
+      - ./backend/.env.production
     volumes:
       - backend-db:/app/prisma
     networks:
