@@ -4,9 +4,9 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Save, Loader2, User, Phone, DollarSign,
-  FileText, Clock, Users, RotateCcw, XCircle, Check, ChevronDown,
+  FileText, Clock, Users, RotateCcw, XCircle, Check, ChevronDown, Trash2,
 } from "lucide-react";
-import { updateOrderFull, getWorkers, getAuditLogs, assignWorkers, processOrder } from "@/lib/api/services";
+import { updateOrderFull, getWorkers, getAuditLogs, assignWorkers, processOrder, deleteOrder } from "@/lib/api/services";
 import type { Order, Worker, AuditLogEntry } from "@/lib/types/order";
 import { formatDate, formatPrice, auditActionLabels, getDefaultCallbackTime, toLocalISO, utcToLocalInput } from "@/lib/utils";
 import { serviceNames, additionalServiceNames, MIN_PRICE } from "@/constants/calculator-data";
@@ -209,6 +209,7 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
 
   // Saving states
   const [savingClient, setSavingClient] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Workers & audit
   const [workers, setWorkers] = useState<Worker[]>([]);
@@ -713,6 +714,30 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
     }
   };
 
+  const handleDelete = () => {
+    if (!order) return;
+    setConfirmAction({
+      title: "Удалить заявку?",
+      message: `Заявка #${order.displayId || order.id.slice(0, 8)} будет удалена навсегда. Это действие нельзя отменить.`,
+      danger: true,
+      confirmLabel: "Удалить",
+      cancelLabel: "Отмена",
+      action: async () => {
+        setDeleting(true);
+        try {
+          await deleteOrder(order.id);
+          toast.success("Заявка удалена");
+          onClose();
+        } catch (err) {
+          console.error("deleteOrder error:", err);
+          toast.error("Не удалось удалить заявку");
+        } finally {
+          setDeleting(false);
+        }
+      },
+    });
+  };
+
   if (!order) return null;
 
   const addonOptions = Object.entries(additionalServiceNames);
@@ -769,6 +794,11 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
                       className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50 transition-colors shadow-sm shadow-accent/20">
                       {savingClient ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                       {savingClient ? "Сохранение..." : "Сохранить"}
+                    </button>
+                    <button onClick={handleDelete} disabled={deleting}
+                      title="Удалить заявку"
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 disabled:opacity-50 transition-colors">
+                      {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                     </button>
                     <button onClick={handleClose} className="rounded-md p-1.5 text-gray-300 hover:text-gray-500 hover:bg-gray-100 transition-colors">
                       <X className="h-4 w-4" />

@@ -33,3 +33,7 @@ export async function assignWorkers(orderId: string, workerIds: string[], option
     ...(options?.workerPay ? { workerPay: options.workerPay } : {}),
   });
 }
+
+export async function deleteOrder(id: string): Promise<void> {
+  return api.delete(`/admin/orders/${id}`);
+}
