@@ -18,35 +18,40 @@ interface SmartCaptchaProps {
 
 export function SmartCaptcha({ onToken }: SmartCaptchaProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [rendered, setRendered] = useState(false);
+  const widgetIdRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!containerRef.current || rendered) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const tryRender = () => {
-      if (window.smartCaptcha && containerRef.current && !rendered) {
-        window.smartCaptcha.render(containerRef.current, {
+    const renderCaptcha = () => {
+      if (!window.smartCaptcha || !container) return;
+      if (widgetIdRef.current !== null) return;
+
+      try {
+        widgetIdRef.current = window.smartCaptcha.render(container, {
           sitekey: SITEKEY,
           callback: (token: string) => {
             onToken(token);
           },
         });
-        setRendered(true);
+      } catch {
+        // Widget already rendered on this container
       }
     };
 
     if (window.smartCaptcha) {
-      tryRender();
+      renderCaptcha();
     } else {
       const interval = setInterval(() => {
         if (window.smartCaptcha) {
-          tryRender();
+          renderCaptcha();
           clearInterval(interval);
         }
       }, 200);
       return () => clearInterval(interval);
     }
-  }, [onToken, rendered]);
+  }, [onToken]);
 
   return (
     <div

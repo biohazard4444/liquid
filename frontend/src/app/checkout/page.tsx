@@ -285,7 +285,12 @@ function CheckoutContent() {
     return `${y}-${m}-${d}T${hh}:${mm}`;
   });
   const [consent, setConsent] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("liquid_captcha_token");
+    }
+    return null;
+  });
   const [submitting, setSubmitting] = useState(false);
   const [showAutofillChoice, setShowAutofillChoice] = useState(false);
   const [savedPreview, setSavedPreview] = useState<{ name?: string; phone?: string; address?: string } | null>(null);
