@@ -244,6 +244,10 @@ function CheckoutContent() {
   const searchParams = useSearchParams();
   const { getAreaPrice, getAddonPrice } = useServicesContext();
 
+  useEffect(() => {
+    document.title = "Рассчитать стоимость уборки | LIQUID";
+  }, []);
+
   // ── Calculator state (pre-filled from URL if available) ──────────────
   const [propertyType, setPropertyType] = useState(() => searchParams.get("propertyType") || "Квартира");
   const [area, setArea] = useState(() => Number(searchParams.get("area") || 65));

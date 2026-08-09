@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ArrowRight, CircleDollarSign, ClipboardCheck, Shield, Clock, RotateCcw, Wrench, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
@@ -48,6 +49,10 @@ const advantages = [
 ];
 
 export default function AboutPage() {
+  useEffect(() => {
+    document.title = "О компании LIQUID — клининг в Донецке";
+  }, []);
+
   return (
     <>
       <Header />

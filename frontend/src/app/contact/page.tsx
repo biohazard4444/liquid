@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { PhoneCall, Mail, ArrowRight, MapPin, Clock, Headphones } from "lucide-react";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { Header } from "@/components/layout/Header";
@@ -40,6 +41,10 @@ const contacts = [
 
 // BLOCK-17: Клиент — страница контактов (телефон, Telegram, почта, карта)
 export default function ContactPage() {
+  useEffect(() => {
+    document.title = "Контакты | LIQUID — клининг в Донецке";
+  }, []);
+
   return (
     <>
       <Header />

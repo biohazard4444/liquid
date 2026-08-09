@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -7,6 +8,10 @@ import { Check } from "lucide-react";
 import { services as mainServices, additionalServicesData as additionalServices, plans } from "@/constants/services";
 
 export default function ServicesPage() {
+  useEffect(() => {
+    document.title = "Услуги клининга в Донецке | LIQUID";
+  }, []);
+
   return (
     <>
       <Header />
