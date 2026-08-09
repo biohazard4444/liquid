@@ -115,6 +115,7 @@ export interface CreateOrderInput {
   addons?: { slug: string; qty: number }[];
   comment?: string;
   promoCode?: string;
+  captchaToken?: string;
 }
 
 export interface CreateAdminOrderInput {
