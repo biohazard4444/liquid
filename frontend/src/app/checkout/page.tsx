@@ -246,6 +246,8 @@ function CheckoutContent() {
 
   useEffect(() => {
     document.title = "Рассчитать стоимость уборки | LIQUID";
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", "Калькулятор стоимости клининга в Донецке. Рассчитайте цену за 30 секунд: выберите тип уборки, площадь и дополнительные услуги. Фиксированная цена без скрытых платежей.");
   }, []);
 
   // ── Calculator state (pre-filled from URL if available) ──────────────

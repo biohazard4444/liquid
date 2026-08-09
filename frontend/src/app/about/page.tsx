@@ -51,6 +51,8 @@ const advantages = [
 export default function AboutPage() {
   useEffect(() => {
     document.title = "О компании LIQUID — клининг в Донецке";
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", "Клининговая компания LIQUID в Донецке. Работаем по чек-листу, страхуем имущество, гарантируем результат. Фиксированная стоимость, фотоотчёт после каждой уборки.");
   }, []);
 
   return (

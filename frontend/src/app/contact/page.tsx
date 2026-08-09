@@ -43,6 +43,8 @@ const contacts = [
 export default function ContactPage() {
   useEffect(() => {
     document.title = "Контакты | LIQUID — клининг в Донецке";
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", "Свяжитесь с клининговой компанией LIQUID в Донецке. Телефон, Telegram, email. Работаем ежедневно с 8:00 до 20:00. Закажите уборку онлайн.");
   }, []);
 
   return (

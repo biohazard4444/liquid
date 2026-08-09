@@ -10,6 +10,8 @@ import { services as mainServices, additionalServicesData as additionalServices,
 export default function ServicesPage() {
   useEffect(() => {
     document.title = "Услуги клининга в Донецке | LIQUID";
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", "Поддерживающая уборка от 149₽/м², генеральная от 229₽/м², уборка после ремонта от 279₽/м². Дополнительно: мойка окон, холодильника, СВЧ. Закажите клининг в Донецке.");
   }, []);
 
   return (
