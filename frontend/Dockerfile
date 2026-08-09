@@ -12,6 +12,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY frontend/ .
 COPY shared/ ../shared/
+ARG NEXT_PUBLIC_API_URL=/api/v1
+ARG NEXT_PUBLIC_YM_ID=0
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_YM_ID=$NEXT_PUBLIC_YM_ID
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

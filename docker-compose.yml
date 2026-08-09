@@ -31,10 +31,12 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         - NEXT_PUBLIC_API_URL=/api/v1
+        - NEXT_PUBLIC_YM_ID=111429475
     expose:
       - "3000"
     environment:
       - NEXT_PUBLIC_API_URL=/api/v1
+      - NEXT_PUBLIC_YM_ID=111429475
       - BACKEND_INTERNAL_URL=http://backend:4000
     depends_on:
       - backend
