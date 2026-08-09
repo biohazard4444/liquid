@@ -726,11 +726,11 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
         setDeleting(true);
         try {
           await deleteOrder(order.id);
-          toast.success("Заявка удалена");
+          toast("Заявка удалена", "success");
           onClose();
         } catch (err) {
           console.error("deleteOrder error:", err);
-          toast.error("Не удалось удалить заявку");
+          toast("Не удалось удалить заявку", "error");
         } finally {
           setDeleting(false);
         }
