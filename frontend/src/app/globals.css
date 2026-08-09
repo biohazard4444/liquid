@@ -283,3 +283,21 @@ input[type="range"]::-moz-range-thumb {
 /* DateTimePicker scrollbar hide */
 .dp-scroll::-webkit-scrollbar { display: none; }
 .dp-scroll { scrollbar-width: none; }
+
+/* ── Yandex SmartCaptcha — accent color override ───────────────── */
+.smart-captcha .SmartCaptcha-Checkbox {
+  border-color: #d1d5db !important;
+}
+.smart-captcha .SmartCaptcha-Checkbox-Box {
+  background-color: var(--accent) !important;
+}
+.smart-captcha .SmartCaptcha-Checkbox-Box svg path {
+  fill: #fff !important;
+}
+.smart-captcha .SmartCaptcha-Spinner {
+  background: conic-gradient(var(--accent) 0deg, var(--accent) 0deg, #e5e7eb 0deg) !important;
+}
+.smart-captcha .SmartCaptcha-View {
+  border-color: #e5e7eb !important;
+  border-radius: 12px !important;
+}
