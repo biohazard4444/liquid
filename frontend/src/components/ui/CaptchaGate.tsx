@@ -1,0 +1,49 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Shield } from "lucide-react";
+import { SmartCaptcha } from "./SmartCaptcha";
+
+const CAPTCHA_TOKEN_KEY = "liquid_captcha_verified";
+
+export function CaptchaGate({ children }: { children: React.ReactNode }) {
+  const [verified, setVerified] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem(CAPTCHA_TOKEN_KEY);
+    setVerified(!!token);
+  }, []);
+
+  const handleVerified = (token: string | null) => {
+    if (token) {
+      localStorage.setItem(CAPTCHA_TOKEN_KEY, "1");
+      setVerified(true);
+    }
+  };
+
+  if (verified === null) return null;
+
+  if (verified) return <>{children}</>;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="fixed inset-0 z-[9999] flex items-center justify-center bg-white"
+      >
+        <div className="flex flex-col items-center gap-6 px-6 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-light">
+            <Shield className="h-8 w-8 text-accent" />
+          </div>
+          <div>
+            <h1 className="mb-2 text-xl font-semibold text-ink">LIQUID</h1>
+            <p className="text-sm text-ink-light">Подтвердите, что вы не робот</p>
+          </div>
+          <SmartCaptcha onToken={handleVerified} />
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}

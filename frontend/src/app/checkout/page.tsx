@@ -161,7 +161,6 @@ import { createOrder, saveCustomerData, loadCustomerData } from "@/lib/api/servi
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ClientSlotPicker } from "@/components/ui/ClientSlotPicker";
-import { SmartCaptcha } from "@/components/ui/SmartCaptcha";
 import { areaServices, additionalServices, addonIcons, areaServiceIcons, serviceNames, additionalServiceNames, MIN_PRICE } from "@/constants/calculator-data";
 import { useServicesContext } from "@/components/layout/ServicesProvider";
 import { PHONE_RAW, PHONE_DISPLAY, PHONE_2_RAW, PHONE_2_DISPLAY, CHANNEL_URL, SUPPORT_URL, telegramUrl } from "@/constants/contacts";
@@ -285,12 +284,6 @@ function CheckoutContent() {
     return `${y}-${m}-${d}T${hh}:${mm}`;
   });
   const [consent, setConsent] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("liquid_captcha_token");
-    }
-    return null;
-  });
   const [submitting, setSubmitting] = useState(false);
   const [showAutofillChoice, setShowAutofillChoice] = useState(false);
   const [savedPreview, setSavedPreview] = useState<{ name?: string; phone?: string; address?: string } | null>(null);
@@ -461,7 +454,6 @@ function CheckoutContent() {
         utmCampaign,
         utmMedium,
         promoCode: promoInput || undefined,
-        captchaToken: captchaToken || undefined,
       });
 
       if (result?.id) {
@@ -927,17 +919,12 @@ function CheckoutContent() {
                     {errors.consent && <p className="mt-1 text-xs text-red-500">{errors.consent}</p>}
                   </div>
 
-                  {/* SmartCaptcha */}
-                  <div className="mb-4">
-                    <SmartCaptcha onToken={setCaptchaToken} />
-                  </div>
-
                   {/* Submit */}
                   <div className="mb-4">
                     <button
                       type="button"
                       onClick={handleSubmit}
-                      disabled={submitting || !consent || !captchaToken}
+                      disabled={submitting || !consent}
                       className="flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-caption uppercase text-white  shadow-[0_4px_16px_rgba(111,182,237,0.4)] transition-all duration-200 hover:bg-accent-deep hover:shadow-[0_6px_24px_rgba(111,182,237,0.55)] hover:scale-[1.02] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
                     >
                       {submitting ? (
