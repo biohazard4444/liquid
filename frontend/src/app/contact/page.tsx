@@ -1,11 +1,11 @@
 "use client";
 
-import { PhoneCall, Mail, ArrowRight, MapPin, Clock } from "lucide-react";
+import { PhoneCall, Mail, ArrowRight, MapPin, Clock, Headphones } from "lucide-react";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollReveal, TextReveal } from "@/components/ui/scroll-reveal";
-import { PHONE_RAW, PHONE_DISPLAY, CHANNEL_URL, EMAIL } from "@/constants/contacts";
+import { PHONE_RAW, PHONE_DISPLAY, CHANNEL_URL, EMAIL, SUPPORT_URL } from "@/constants/contacts";
 
 const contacts = [
   {
@@ -20,7 +20,7 @@ const contacts = [
     title: "Telegram",
     value: "@liquid_clean",
     href: CHANNEL_URL,
-    description: "Напишите в Telegram",
+    description: "Наш канал",
   },
   {
     icon: <Mail className="h-5 w-5" />,
@@ -29,7 +29,13 @@ const contacts = [
     href: `mailto:${EMAIL}`,
     description: "Ответим в течение дня",
   },
-
+  {
+    icon: <Headphones className="h-5 w-5" />,
+    title: "Тех поддержка",
+    value: "@liquid_ops",
+    href: SUPPORT_URL,
+    description: "Помощь с заказом",
+  },
 ];
 
 // BLOCK-17: Клиент — страница контактов (телефон, Telegram, почта, карта)
@@ -53,7 +59,7 @@ export default function ContactPage() {
 
           {/* Contact cards */}
           <ScrollReveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6">
               {contacts.map((contact) => (
                 <div
                   key={contact.title}

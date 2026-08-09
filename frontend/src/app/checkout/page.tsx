@@ -153,7 +153,7 @@ function PhoneInput({ value, onChange, placeholder, className }: { value: string
     </div>
   );
 }
-import { ArrowLeft, ArrowRight, User, PhoneCall, MapPin, MessageSquare, Mail, MessageCircle, Check, Calendar, House, Hotel, Briefcase } from "lucide-react";
+import { ArrowLeft, ArrowRight, User, PhoneCall, MapPin, MessageSquare, Mail, MessageCircle, Check, Calendar, House, Hotel, Briefcase, Headphones } from "lucide-react";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { StepperInput } from "@/components/ui/StepperInput";
 import { calcAreaTotal, calcAdditionalTotal, calcTotalPrice, toggleAdditionalSlug, updateAdditionalQtySlug } from "@/lib/calculator-utils";
@@ -164,7 +164,7 @@ import { ClientSlotPicker } from "@/components/ui/ClientSlotPicker";
 import { SmartCaptcha } from "@/components/ui/SmartCaptcha";
 import { areaServices, additionalServices, addonIcons, areaServiceIcons, serviceNames, additionalServiceNames, MIN_PRICE } from "@/constants/calculator-data";
 import { useServicesContext } from "@/components/layout/ServicesProvider";
-import { PHONE_RAW, PHONE_DISPLAY, PHONE_2_RAW, PHONE_2_DISPLAY, SUPPORT_BOT_URL, CHANNEL_URL, telegramUrl } from "@/constants/contacts";
+import { PHONE_RAW, PHONE_DISPLAY, PHONE_2_RAW, PHONE_2_DISPLAY, CHANNEL_URL, SUPPORT_URL, telegramUrl } from "@/constants/contacts";
 import { TEXT_PRIMARY, TEXT_PLACEHOLDER } from "@/constants/colors";
 import { validatePromoCode } from "@/lib/api/admin-promocodes";
 
@@ -964,14 +964,14 @@ function CheckoutContent() {
             <h3 className="mb-2 text-caption uppercase text-ink-faint">Служба заботы</h3>
             <p className="mb-4 text-sm text-ink-light">Остались вопросы? Свяжитесь с нами</p>
             <div className="flex flex-col gap-3">
-              <a href={SUPPORT_BOT_URL} target="_blank" rel="noopener noreferrer"
+              <a href={`tel:${PHONE_RAW}`}
                 className="flex items-center gap-3 rounded-xl bg-white p-3 transition-all hover:border-accent hover:shadow-sm">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-light text-accent">
-                  <MessageCircle className="h-4 w-4" />
+                  <PhoneCall className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-600">Telegram бот</p>
-                  <p className="text-xs text-gray-400">Поддержка 24/7</p>
+                  <p className="text-xs font-medium text-gray-600">Позвонить</p>
+                  <p className="text-xs text-gray-400">{PHONE_DISPLAY}</p>
                 </div>
               </a>
               <a href={CHANNEL_URL} target="_blank" rel="noopener noreferrer"
@@ -984,14 +984,14 @@ function CheckoutContent() {
                   <p className="text-xs text-gray-400">@{CHANNEL_URL.split("/").pop()}</p>
                 </div>
               </a>
-              <a href={`tel:${PHONE_RAW}`}
+              <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-3 rounded-xl bg-white p-3 transition-all hover:border-accent hover:shadow-sm">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-light text-accent">
-                  <PhoneCall className="h-4 w-4" />
+                  <Headphones className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-600">Позвонить</p>
-                  <p className="text-xs text-gray-400">{PHONE_DISPLAY}</p>
+                  <p className="text-xs font-medium text-gray-600">Тех поддержка</p>
+                  <p className="text-xs text-gray-400">@liquid_ops</p>
                 </div>
               </a>
             </div>

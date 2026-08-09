@@ -14,7 +14,7 @@ export function YandexMetrika() {
   useEffect(() => {
     if (!YM_ID) return;
 
-    (function (m: any, e: string, t: string, r: string, i: string, k: any, a: any) {
+    (function (m: any, e: string, t: string, r: string, i: string) {
       m[i] =
         m[i] ||
         function () {
@@ -24,11 +24,10 @@ export function YandexMetrika() {
       for (let j = 0; j < document.scripts.length; j++) {
         if (document.scripts[j].src === r) return;
       }
-      k = e.createElement(t);
-      a = e.getElementsByTagName(t)[0];
+      const k = e.createElement(t);
       k.async = 1;
       k.src = r;
-      a?.parentNode?.insertBefore(k, a);
+      (e.head || e.body).appendChild(k);
     })(
       window,
       document,

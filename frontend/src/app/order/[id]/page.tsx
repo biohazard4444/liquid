@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Home,
   Star,
+  Headphones,
 } from "lucide-react";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { additionalServiceNames } from "@/constants/calculator-data";
@@ -18,7 +19,7 @@ import { Footer } from "@/components/layout/Footer";
 import { PageLoader } from "@/components/ui/loader";
 import { api } from "@/lib/api/client";
 import { formatPrice, formatDate } from "@/lib/utils";
-import { PHONE_RAW, PHONE_DISPLAY, SUPPORT_BOT_URL, CHANNEL_URL } from "@/constants/contacts";
+import { PHONE_RAW, PHONE_DISPLAY, CHANNEL_URL, SUPPORT_URL } from "@/constants/contacts";
 import { ORDER_REFRESH_INTERVAL_MS } from "@/constants/ui";
 import { ACCENT_COLOR, STATUS_NEW, STATUS_CONFIRMED, STATUS_IN_PROGRESS, STATUS_FINISHED } from "@/constants/colors";
 
@@ -481,14 +482,14 @@ export default function OrderStatusPage() {
                 <h2 className="mb-2 text-caption uppercase text-ink-faint">Служба заботы</h2>
                 <p className="mb-4 text-sm text-ink-light">Остались вопросы или нужно изменить заказ?</p>
                 <div className="flex flex-col gap-3">
-                  <a href={SUPPORT_BOT_URL} target="_blank" rel="noopener noreferrer"
+                  <a href={`tel:${PHONE_RAW}`}
                     className="flex items-center gap-3 rounded-xl bg-white p-3 transition-all hover:border-accent hover:shadow-sm">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-light text-accent">
-                      <MessageCircle className="h-4 w-4" />
+                      <PhoneCall className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-600">Telegram бот</p>
-                      <p className="text-xs text-gray-400">Поддержка 24/7</p>
+                      <p className="text-xs font-medium text-gray-600">Позвонить</p>
+                      <p className="text-xs text-gray-400">{PHONE_DISPLAY}</p>
                     </div>
                   </a>
                   <a href={CHANNEL_URL} target="_blank" rel="noopener noreferrer"
@@ -501,14 +502,14 @@ export default function OrderStatusPage() {
                       <p className="text-xs text-gray-400">@liquid_clean</p>
                     </div>
                   </a>
-                  <a href={`tel:${PHONE_RAW}`}
+                  <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer"
                     className="flex items-center gap-3 rounded-xl bg-white p-3 transition-all hover:border-accent hover:shadow-sm">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-light text-accent">
-                      <PhoneCall className="h-4 w-4" />
+                      <Headphones className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-600">Позвонить</p>
-                      <p className="text-xs text-gray-400">{PHONE_DISPLAY}</p>
+                      <p className="text-xs font-medium text-gray-600">Тех поддержка</p>
+                      <p className="text-xs text-gray-400">@liquid_ops</p>
                     </div>
                   </a>
                 </div>
