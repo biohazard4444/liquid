@@ -18,7 +18,7 @@ const contacts = [
   {
     icon: <TelegramIcon className="h-5 w-5" />,
     title: "Telegram",
-    value: "@liquid_service",
+    value: "@liquid_clean",
     href: CHANNEL_URL,
     description: "Напишите в Telegram",
   },

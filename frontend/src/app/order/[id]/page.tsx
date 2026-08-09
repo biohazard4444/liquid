@@ -498,7 +498,7 @@ export default function OrderStatusPage() {
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-600">Наш канал</p>
-                      <p className="text-xs text-gray-400">@liquid_service</p>
+                      <p className="text-xs text-gray-400">@liquid_clean</p>
                     </div>
                   </a>
                   <a href={`tel:${PHONE_RAW}`}

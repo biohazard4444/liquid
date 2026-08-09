@@ -35,7 +35,7 @@ export function Footer() {
             <PhoneCall className="h-3.5 w-3.5" />{PHONE_DISPLAY}
           </a>
           <a href={CHANNEL_URL} className="touch-target flex items-center gap-2 transition-colors hover:text-ink">
-            <TelegramIcon className="h-3.5 w-3.5" />@liquid_service
+            <TelegramIcon className="h-3.5 w-3.5" />@liquid_clean
           </a>
           <a href={`mailto:${EMAIL}`} className="touch-target flex items-center gap-2 transition-colors hover:text-ink">
             <Mail className="h-3.5 w-3.5" />{EMAIL}

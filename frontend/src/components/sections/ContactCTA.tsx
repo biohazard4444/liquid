@@ -39,7 +39,7 @@ export function ContactCTA() {
                   className="group inline-flex items-center justify-center gap-1 rounded-full bg-white px-3 py-1.5 text-[10px] text-ink-light transition-all duration-200 hover:bg-gray-50 hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] active:scale-95 whitespace-nowrap"
                 >
                   <TelegramIcon className="h-3 w-3 shrink-0 text-ink-light" />
-                  @liquid_service
+                  @liquid_clean
                 </a>
               </div>
               <a
@@ -68,7 +68,7 @@ export function ContactCTA() {
                   className="group touch-target inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm text-ink-light transition-all duration-200 hover:bg-gray-50 hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] active:scale-95"
                 >
                   <TelegramIcon className="h-4 w-4 text-ink-light" />
-                  @liquid_service
+                  @liquid_clean
                 </a>
               </div>
               <a
