@@ -4,6 +4,7 @@ import "./globals.css";
 import { ClientShell } from "@/components/layout/ClientShell";
 import { Providers } from "@/components/layout/Providers";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
+import { LocalBusinessSchema } from "@/components/analytics/LocalBusinessSchema";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
 export const viewport: Viewport = {
@@ -40,6 +41,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru">
+      <head>
+        <LocalBusinessSchema />
+      </head>
       <body className="font-sans text-ink antialiased flex flex-col min-h-screen">
         <YandexMetrika />
         <Script
