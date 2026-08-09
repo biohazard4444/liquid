@@ -13,13 +13,23 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "LIQUID — Клининг сервис",
-  description: "Профессиональный клининг квартир, домов и офисов",
+  title: "LIQUID — Клининг сервис в Донецке",
+  description: "Профессиональная уборка квартир, домов и офисов в Донецке. Фиксированная стоимость до начала работ. Закажите клининг онлайн за 30 секунд.",
+  keywords: ["клининг", "уборка", "Донецк", "уборка квартир", "уборка домов", "уборка офисов", "генеральная уборка", "поддерживающая уборка", "уборка после ремонта"],
   icons: {
     icon: "/favicon.svg",
   },
+  openGraph: {
+    title: "LIQUID — Клининг сервис в Донецке",
+    description: "Профессиональная уборка квартир, домов и офисов в Донецке. Фиксированная стоимость до начала работ.",
+    url: "https://liquid-clean.ru",
+    siteName: "LIQUID",
+    locale: "ru_RU",
+    type: "website",
+  },
   other: {
     "google-site-verification": "kgCl2-1C4hhTYpz5S3FRyjY6svqNeoOWgxGnkKNEmR8",
+    "yandex-verification": "9295fc54bea48d41",
   },
 };
 

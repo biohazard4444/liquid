@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /worker/
+Disallow: /api/
+
+Sitemap: https://liquid-clean.ru/sitemap.xml
