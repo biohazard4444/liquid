@@ -727,6 +727,7 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
         try {
           await deleteOrder(order.id);
           toast("Заявка удалена", "success");
+          onUpdated();
           onClose();
         } catch (err) {
           console.error("deleteOrder error:", err);
