@@ -45,7 +45,7 @@ export function LocalBusinessSchema() {
             "@type": "UnitPriceSpecification",
             price: "149",
             priceCurrency: "RUB",
-            unitText": "м²",
+            unitText: "м²",
           },
         },
         {
