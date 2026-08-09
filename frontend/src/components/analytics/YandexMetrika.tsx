@@ -14,7 +14,7 @@ export function YandexMetrika() {
   useEffect(() => {
     if (!YM_ID) return;
 
-    (function (m: any, e: string, t: string, r: string, i: string) {
+    (function (m: any, e: any, t: string, r: string, i: string) {
       m[i] =
         m[i] ||
         function () {
