@@ -5,7 +5,7 @@ export const createWorkerSchema = z.object({
   phone: z.string().trim().min(5).max(30).optional(),
   email: z.string().email().trim().toLowerCase().optional(),
   telegram: z.string().trim().max(64).optional(),
-  role: z.enum(["WORKER"]).default("WORKER"),
+  role: z.enum(["WORKER", "ADMIN", "MANAGER"]).default("WORKER"),
   password: z.string().min(6).max(100).optional(),
 });
 
