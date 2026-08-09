@@ -14,40 +14,42 @@ export function YandexMetrika() {
   useEffect(() => {
     if (!YM_ID) return;
 
-    // Initialize Metrika counter queue
-    (function (m: Document, e: string, t: string, r: string, k?: string) {
-      const a = (m as any).createElement(e);
-      const mEl = m.getElementsByTagName(e)[0];
-      a.async = 1;
-      a.src = t;
-      mEl?.parentNode?.insertBefore(a, mEl);
-    })(document, "script", "https://mc.yandex.ru/metrika/tag.js?id=" + YM_ID, "ym");
-
-    // Wait for script to load before calling init
-    const waitForYm = setInterval(() => {
-      if (typeof window !== "undefined" && window.ym) {
-        clearInterval(waitForYm);
-        window.ym(YM_ID, "init", {
-          ssr: true,
-          clickmap: true,
-          trackLinks: true,
-          accurateTrackBounce: true,
-          webvisor: true,
-          scrollmap: true,
-          ecommerce: "dataLayer",
-          referrer: document.referrer,
-          url: location.href,
-        });
+    (function (m: any, e: string, t: string, r: string, i: string, k: any, a: any) {
+      m[i] =
+        m[i] ||
+        function () {
+          (m[i].a = m[i].a || []).push(arguments);
+        };
+      m[i].l = 1 * Date.now() as any;
+      for (let j = 0; j < document.scripts.length; j++) {
+        if (document.scripts[j].src === r) return;
       }
-    }, 100);
+      k = e.createElement(t);
+      a = e.getElementsByTagName(t)[0];
+      k.async = 1;
+      k.src = r;
+      a?.parentNode?.insertBefore(k, a);
+    })(
+      window,
+      document,
+      "script",
+      "https://mc.yandex.ru/metrika/tag.js?id=" + YM_ID,
+      "ym"
+    );
 
-    // Safety timeout — stop waiting after 5 seconds
-    setTimeout(() => clearInterval(waitForYm), 5000);
-
-    return () => clearInterval(waitForYm);
+    (window as any).ym?.(YM_ID, "init", {
+      ssr: true,
+      clickmap: true,
+      trackLinks: true,
+      accurateTrackBounce: true,
+      webvisor: true,
+      scrollmap: true,
+      ecommerce: "dataLayer",
+      referrer: document.referrer,
+      url: location.href,
+    });
   }, []);
 
-  // noscript fallback for Metrika
   return (
     <noscript>
       <div>
