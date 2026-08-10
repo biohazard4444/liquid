@@ -31,12 +31,17 @@ function useSmoothProgress(realPercent: number) {
         const target = targetRef.current;
         if (target >= 100) return 100;
 
-        const crawlCap = 90;
-        const crawlSpeed = 0.8 * (dt / 100);
+        // Fast approach when close to target
+        if (target - prev < 5) {
+          return prev + (target - prev) * 0.3;
+        }
+
+        const crawlCap = 95;
+        const crawlSpeed = 1.5 * (dt / 100);
         const withCrawl = Math.min(crawlCap, prev + crawlSpeed);
 
         const diff = target - withCrawl;
-        const lerp = 0.08 * (dt / 16);
+        const lerp = 0.15 * (dt / 16);
         const next = withCrawl + diff * Math.min(lerp, 0.5);
 
         return Math.max(prev, Math.min(next, target + 2));
