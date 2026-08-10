@@ -34,7 +34,7 @@ function loadScript(url: string): Promise<void> {
 
 export function SmartCaptcha({ onToken }: SmartCaptchaProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [captchaReady, setCaptchaReady] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -56,13 +56,14 @@ export function SmartCaptcha({ onToken }: SmartCaptchaProps) {
               onToken(token);
             },
           });
-          setCaptchaReady(true);
+          setLoading(false);
         } else {
           throw new Error("smartCaptcha not available");
         }
       } catch (err) {
         if (mounted) {
           setError(true);
+          setLoading(false);
         }
       }
     };
@@ -76,25 +77,16 @@ export function SmartCaptcha({ onToken }: SmartCaptchaProps) {
 
   return (
     <div className="relative" style={{ minHeight: 100 }}>
-      {/* Captcha container — always rendered, hidden until ready */}
       <div
         ref={containerRef}
         className="smart-captcha"
         data-sitekey={SITEKEY}
-        style={{
-          opacity: captchaReady ? 1 : 0,
-          transition: "opacity 0.3s ease-in-out",
-        }}
       />
-
-      {/* Spinner — shown only while captcha is loading */}
-      {!captchaReady && !error && (
+      {loading && !error && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
         </div>
       )}
-
-      {/* Error message */}
       {error && (
         <div className="text-center text-sm text-gray-500">
           <p className="mb-2">Не удалось загрузить проверку</p>
@@ -102,7 +94,7 @@ export function SmartCaptcha({ onToken }: SmartCaptchaProps) {
           <button
             onClick={() => {
               setError(false);
-              setCaptchaReady(false);
+              setLoading(true);
               window.location.reload();
             }}
             className="text-accent hover:underline"
