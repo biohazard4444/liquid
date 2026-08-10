@@ -59,10 +59,10 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
   const percent = useSmoothProgress(realPercent);
   const [phase, setPhase] = useState<Phase>("idle");
 
-  // Phase timers
+  // Phase: idle → fall (after drop appears)
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("fall"), 600);
-    return () => { clearTimeout(t1); };
+    const t = setTimeout(() => setPhase("fall"), 600);
+    return () => clearTimeout(t);
   }, []);
 
   const handleFallComplete = () => {
@@ -71,18 +71,27 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
     }
   };
 
+  // Phase: impact → fill (wait for progress to start moving)
   useEffect(() => {
     if (phase !== "impact") return;
+    if (percent > 5) {
+      setPhase("fill");
+      return;
+    }
     const t = setTimeout(() => setPhase("fill"), 300);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [phase, percent]);
 
+  // Phase: fill → fade (only when loading is nearly complete)
   useEffect(() => {
     if (phase !== "fill") return;
-    const t = setTimeout(() => setPhase("fade"), 800);
-    return () => clearTimeout(t);
-  }, [phase]);
+    if (percent >= 95) {
+      const t = setTimeout(() => setPhase("fade"), 400);
+      return () => clearTimeout(t);
+    }
+  }, [phase, percent]);
 
+  // Phase: fade → done
   useEffect(() => {
     if (phase !== "fade") return;
     const t = setTimeout(() => onComplete?.(), 600);
@@ -95,6 +104,14 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = ""; };
   }, [phase]);
+
+  // Hard fallback: force fade after 5s regardless
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setPhase((prev) => (prev !== "fade" ? "fade" : prev));
+    }, 5000);
+    return () => clearTimeout(t);
+  }, []);
 
   const isGone = phase === "fade";
   const showDrop = phase === "idle" || phase === "fall";
