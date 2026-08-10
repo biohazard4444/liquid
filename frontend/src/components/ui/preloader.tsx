@@ -86,7 +86,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
   useEffect(() => {
     if (phase !== "fill") return;
     if (percent >= 100) {
-      const t = setTimeout(() => setPhase("fade"), 400);
+      const t = setTimeout(() => setPhase("fade"), 200);
       return () => clearTimeout(t);
     }
   }, [phase, percent]);
@@ -94,7 +94,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
   // Phase: fade → done
   useEffect(() => {
     if (phase !== "fade") return;
-    const t = setTimeout(() => onComplete?.(), 600);
+    const t = setTimeout(() => onComplete?.(), 400);
     return () => clearTimeout(t);
   }, [phase, onComplete]);
 
