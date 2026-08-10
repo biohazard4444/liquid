@@ -11,6 +11,11 @@ export function CaptchaGate({ children }: { children: React.ReactNode }) {
   const [verified, setVerified] = useState<boolean | null>(null);
 
   useEffect(() => {
+    // Skip captcha on localhost for dev convenience
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      setVerified(true);
+      return;
+    }
     const token = localStorage.getItem(CAPTCHA_TOKEN_KEY);
     setVerified(!!token);
   }, []);
