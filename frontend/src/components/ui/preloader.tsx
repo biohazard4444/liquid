@@ -61,7 +61,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
 
   // Phase: idle → fall (after drop appears)
   useEffect(() => {
-    const t = setTimeout(() => setPhase("fall"), 600);
+    const t = setTimeout(() => setPhase("fall"), 300);
     return () => clearTimeout(t);
   }, []);
 
@@ -78,7 +78,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
       setPhase("fill");
       return;
     }
-    const t = setTimeout(() => setPhase("fill"), 300);
+    const t = setTimeout(() => setPhase("fill"), 150);
     return () => clearTimeout(t);
   }, [phase, percent]);
 
@@ -86,7 +86,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
   useEffect(() => {
     if (phase !== "fill") return;
     if (percent >= 100) {
-      const t = setTimeout(() => setPhase("fade"), 200);
+      const t = setTimeout(() => setPhase("fade"), 100);
       return () => clearTimeout(t);
     }
   }, [phase, percent]);
@@ -94,7 +94,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
   // Phase: fade → done
   useEffect(() => {
     if (phase !== "fade") return;
-    const t = setTimeout(() => onComplete?.(), 400);
+    const t = setTimeout(() => onComplete?.(), 300);
     return () => clearTimeout(t);
   }, [phase, onComplete]);
 
@@ -124,7 +124,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
         <motion.div
           key="preloader"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: "easeInOut" }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
           className="fixed inset-0 z-preloader"
           style={{ backgroundColor: BG_PRELOADER }}
         >
@@ -142,8 +142,8 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
                 }
                 transition={
                   phase === "idle"
-                    ? { duration: 0.5, ease: [0.34, 1.3, 0.64, 1] }
-                    : { duration: 0.55, ease: [0.55, 0, 1, 0.45] }
+                    ? { duration: 0.3, ease: [0.34, 1.3, 0.64, 1] }
+                    : { duration: 0.35, ease: [0.55, 0, 1, 0.45] }
                 }
                 onAnimationComplete={handleFallComplete}
               >
@@ -166,7 +166,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
                   className="h-8 w-auto"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, ease: "easeOut" }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
                 />
 
                 {/* Straight line */}
