@@ -89,7 +89,8 @@ export function SmartCaptcha({ onToken }: SmartCaptchaProps) {
       )}
       {error && (
         <div className="text-center text-sm text-gray-500">
-          Не удалось загрузить капчу.{" "}
+          <p className="mb-2">Не удалось загрузить проверку</p>
+          <p className="text-xs text-gray-400 mb-3">Если у вас включён VPN — попробуйте отключить его</p>
           <button
             onClick={() => {
               setError(false);

@@ -42,6 +42,7 @@ export function CaptchaGate({ children }: { children: React.ReactNode }) {
             <p className="text-sm text-ink-light">Подтвердите, что вы не робот</p>
           </div>
           <SmartCaptcha onToken={handleVerified} />
+          <p className="text-xs text-gray-400">Если капча не загружается — отключите VPN</p>
         </div>
       </motion.div>
     </AnimatePresence>
