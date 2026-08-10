@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { ClientShell } from "@/components/layout/ClientShell";
 import { Providers } from "@/components/layout/Providers";
@@ -47,10 +46,6 @@ export default function RootLayout({
       </head>
       <body className="font-sans text-ink antialiased flex flex-col min-h-screen">
         <YandexMetrika />
-        <Script
-          src="https://smartcaptcha.yandexcloud.net/captcha.js"
-          strategy="afterInteractive"
-        />
         <ErrorBoundary>
           <Providers>
             <CaptchaGate>

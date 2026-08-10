@@ -11,54 +11,97 @@ declare global {
 }
 
 const SITEKEY = "ysc1_SQpL2XiA2EG4Ef0YhNjl4YkIq6d31r4r6Ryhzg5tc06dac04";
+const SCRIPT_URL = "https://smartcaptcha.yandexcloud.net/captcha.js";
 
 interface SmartCaptchaProps {
   onToken: (token: string | null) => void;
 }
 
+function loadScript(url: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${url}"]`)) {
+      resolve();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = url;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load captcha"));
+    document.head.appendChild(script);
+  });
+}
+
 export function SmartCaptcha({ onToken }: SmartCaptchaProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const widgetIdRef = useRef<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const renderCaptcha = () => {
-      if (!window.smartCaptcha || !container) return;
-      if (widgetIdRef.current !== null) return;
+    let mounted = true;
 
+    const init = async () => {
       try {
-        widgetIdRef.current = window.smartCaptcha.render(container, {
-          sitekey: SITEKEY,
-          callback: (token: string) => {
-            onToken(token);
-          },
-        });
-      } catch {
-        // Widget already rendered on this container
+        await loadScript(SCRIPT_URL);
+
+        if (!mounted || !container) return;
+
+        if (window.smartCaptcha) {
+          window.smartCaptcha.render(container, {
+            sitekey: SITEKEY,
+            callback: (token: string) => {
+              onToken(token);
+            },
+          });
+          setLoading(false);
+        } else {
+          throw new Error("smartCaptcha not available");
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(true);
+          setLoading(false);
+        }
       }
     };
 
-    if (window.smartCaptcha) {
-      renderCaptcha();
-    } else {
-      const interval = setInterval(() => {
-        if (window.smartCaptcha) {
-          renderCaptcha();
-          clearInterval(interval);
-        }
-      }, 200);
-      return () => clearInterval(interval);
-    }
+    init();
+
+    return () => {
+      mounted = false;
+    };
   }, [onToken]);
 
   return (
-    <div
-      ref={containerRef}
-      style={{ minHeight: 100 }}
-      className="smart-captcha"
-      data-sitekey={SITEKEY}
-    />
+    <div className="relative" style={{ minHeight: 100 }}>
+      <div
+        ref={containerRef}
+        className="smart-captcha"
+        data-sitekey={SITEKEY}
+      />
+      {loading && !error && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+        </div>
+      )}
+      {error && (
+        <div className="text-center text-sm text-gray-500">
+          Не удалось загрузить капчу.{" "}
+          <button
+            onClick={() => {
+              setError(false);
+              setLoading(true);
+              window.location.reload();
+            }}
+            className="text-accent hover:underline"
+          >
+            Попробовать снова
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
