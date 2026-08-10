@@ -153,7 +153,7 @@ function PhoneInput({ value, onChange, placeholder, className }: { value: string
     </div>
   );
 }
-import { ArrowLeft, ArrowRight, User, PhoneCall, MapPin, MessageSquare, Mail, MessageCircle, Check, Calendar, House, Hotel, Briefcase, Headphones } from "lucide-react";
+import { ArrowLeft, ArrowRight, User, PhoneCall, MapPin, MessageSquare, Mail, Check, Calendar, House, Hotel, Briefcase, Headphones } from "lucide-react";
 import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { StepperInput } from "@/components/ui/StepperInput";
 import { calcAreaTotal, calcAdditionalTotal, calcTotalPrice, toggleAdditionalSlug, updateAdditionalQtySlug } from "@/lib/calculator-utils";

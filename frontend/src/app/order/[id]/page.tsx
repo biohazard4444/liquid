@@ -7,7 +7,6 @@ import {
   XCircle,
   PhoneCall,
   Send,
-  MessageCircle,
   Home,
   Star,
   Headphones,
