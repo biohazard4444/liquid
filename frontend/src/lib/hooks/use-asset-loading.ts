@@ -68,10 +68,15 @@ export function useAssetLoading(): LoadingState {
       }
     });
 
-    // 4. API health check
-    fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(3000) })
-      .then(() => { completed++; emit(); })
-      .catch(() => { completed++; emit(); }); // Count even on error
+    // 4. API health check (skip on localhost for faster dev experience)
+    const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    if (isDev) {
+      completed++;
+    } else {
+      fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(3000) })
+        .then(() => { completed++; emit(); })
+        .catch(() => { completed++; emit(); }); // Count even on error
+    }
 
     emit();
 
