@@ -10,15 +10,34 @@ interface LoadingState {
 
 /**
  * Tracks real asset loading + API readiness.
- * - Minimum display: 1.5s
- * - Hard fallback: 5s
+ * - Dev mode: fast track (800ms)
+ * - Production: real tracking with 5s fallback
  */
 export function useAssetLoading(): LoadingState {
   const [state, setState] = useState<LoadingState>({ realPercent: 0, ready: false });
 
   const track = useCallback(() => {
+    const isDev = typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+    // Dev mode: fast track
+    if (isDev) {
+      let step = 0;
+      const steps = [20, 50, 75, 90, 100];
+      const interval = setInterval(() => {
+        if (step < steps.length) {
+          setState({ realPercent: steps[step], ready: steps[step] >= 100 });
+          step++;
+        } else {
+          clearInterval(interval);
+        }
+      }, 160); // ~800ms total
+      return () => clearInterval(interval);
+    }
+
+    // Production mode: real tracking
     let completed = 0;
-    let total = 2; // 1 for document + 1 for API
+    let total = 2;
     let finished = false;
 
     const emit = () => {
@@ -53,34 +72,14 @@ export function useAssetLoading(): LoadingState {
       }
     });
 
-    // 3. Background images
-    const bgs = Array.from(document.querySelectorAll("[style*='background-image']"));
-    total += bgs.length;
-    bgs.forEach((el) => {
-      const m = (el as HTMLElement).style.backgroundImage.match(/url\(["']?(.+?)["']?\)/);
-      if (m) {
-        const img = new Image();
-        img.onload = () => { completed++; emit(); };
-        img.onerror = () => { completed++; emit(); };
-        img.src = m[1];
-      } else {
-        completed++;
-      }
-    });
-
-    // 4. API health check (skip on localhost for faster dev experience)
-    const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-    if (isDev) {
-      completed++;
-    } else {
-      fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(3000) })
-        .then(() => { completed++; emit(); })
-        .catch(() => { completed++; emit(); }); // Count even on error
-    }
+    // 3. API health check
+    fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(3000) })
+      .then(() => { completed++; emit(); })
+      .catch(() => { completed++; emit(); });
 
     emit();
 
-    // 5. Fallback: 5s
+    // 4. Fallback: 5s
     const hardStop = setTimeout(finalize, 5000);
     return () => clearTimeout(hardStop);
   }, []);
@@ -89,18 +88,6 @@ export function useAssetLoading(): LoadingState {
     const cleanup = track();
     return cleanup;
   }, [track]);
-
-  // Enforce minimum 1.5s
-  useEffect(() => {
-    if (!state.ready) return;
-    const elapsed = Date.now() - ((window as any).__preloadStart ?? 0);
-    if (elapsed < 1500) {
-      const t = setTimeout(() => {
-        setState((prev) => ({ ...prev, ready: true }));
-      }, 1500 - elapsed);
-      return () => clearTimeout(t);
-    }
-  }, [state.ready]);
 
   return state;
 }
