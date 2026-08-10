@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { PHONE_RAW, PHONE_DISPLAY, EMAIL } from "@/constants/contacts";
+
+export const metadata: Metadata = {
+  title: "Политика конфиденциальности | LIQUID",
+  description: "Политика конфиденциальности клининговой компании LIQUID в Донецке. Порядок обработки и защиты персональных данных клиентов.",
+  openGraph: {
+    title: "Политика конфиденциальности | LIQUID",
+    description: "Политика конфиденциальности клининговой компании LIQUID в Донецке.",
+    url: "https://liquid-clean.ru/privacy",
+  },
+};
 
 export default function PrivacyPage() {
   return (

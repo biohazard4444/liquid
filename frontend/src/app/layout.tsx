@@ -14,13 +14,17 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Клининг Донецк — генеральная уборка квартир | LIQUID",
+  metadataBase: new URL("https://liquid-clean.ru"),
+  title: {
+    default: "Клининг Донецк — генеральная уборка квартир | LIQUID",
+    template: "%s | LIQUID — клининг в Донецке",
+  },
   description: "Клининговая компания LIQUID в Донецке. Генеральная уборка квартир и домов по фиксированной цене за м². Работаем по чек-листу, без пропусков и переделок. Быстрый выезд, контроль качества и фотоотчёт. Минимальный заказ — от 7500 ₽.",
   keywords: ["клининг", "уборка", "Донецк", "уборка квартир", "уборка домов", "уборка офисов", "генеральная уборка", "поддерживающая уборка", "уборка после ремонта"],
   icons: {
     icon: [
+      { url: "/og-image.png", type: "image/png", sizes: "1200x1200" },
       { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon.png", type: "image/png" },
     ],
   },
   openGraph: {
@@ -30,10 +34,21 @@ export const metadata: Metadata = {
     siteName: "LIQUID",
     locale: "ru_RU",
     type: "website",
+    images: [
+      {
+        url: "https://liquid-clean.ru/og-image.png",
+        width: 1200,
+        height: 1200,
+        alt: "LIQUID — клининг в Донецке",
+        type: "image/png",
+      },
+    ],
   },
   other: {
     "google-site-verification": "kgCl2-1C4hhTYpz5S3FRyjY6svqNeoOWgxGnkKNEmR8",
     "yandex-verification": "9295fc54bea48d41",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://liquid-clean.ru/og-image.png",
   },
 };
 

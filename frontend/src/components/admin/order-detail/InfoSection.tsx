@@ -1,6 +1,7 @@
 "use client";
 
 import { User } from "lucide-react";
+import { AdminPhoneInput } from "@/components/ui/PhoneInput";
 
 interface InfoSectionProps {
   customerName: string;
@@ -23,7 +24,6 @@ export function InfoSection({
   customerName, customerPhone, telegramUsername, customerEmail,
   fieldErrors, onNameBlur, onPhoneChange, onTelegramBlur, onEmailBlur, clearFieldError, phoneRef
 }: InfoSectionProps) {
-  const AdminPhoneInput = require("@/components/ui/PhoneInput").AdminPhoneInput;
 
   return (
     <div className="rounded-xl border border-gray-100 bg-gray-50/50 p-4">

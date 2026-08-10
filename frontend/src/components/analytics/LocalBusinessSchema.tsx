@@ -5,6 +5,8 @@ export function LocalBusinessSchema() {
     name: "LIQUID",
     description: "Профессиональная уборка квартир, домов и офисов в Донецке",
     url: "https://liquid-clean.ru",
+    logo: "https://liquid-clean.ru/og-image.png",
+    image: "https://liquid-clean.ru/og-image.png",
     telephone: "+79490892272",
     email: "liquid.don@mail.ru",
     address: {

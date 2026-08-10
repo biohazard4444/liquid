@@ -11,7 +11,6 @@ export const PHONE_2_DISPLAY = process.env.NEXT_PUBLIC_PHONE_2_DISPLAY || "+7 (9
 
 export const EMAIL = process.env.NEXT_PUBLIC_EMAIL || "liquid.don@mail.ru";
 
-export const SUPPORT_BOT_URL = process.env.NEXT_PUBLIC_SUPPORT_BOT_URL || "https://t.me/liquid_clean_bot";
 export const CHANNEL_URL = process.env.NEXT_PUBLIC_CHANNEL_URL || "https://t.me/liquid_clean";
 export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL || "https://t.me/liquid_ops";
 

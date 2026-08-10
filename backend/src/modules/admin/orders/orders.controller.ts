@@ -473,7 +473,7 @@ export async function createAdminOrderController(
             callProcessStatus: "NEW",
             quotedPrice: serverPrice,
             currency: service.currency,
-            source: "PHONE",
+            source: "phone",
             addons: input.addons ?? undefined,
             comment: input.comment,
             managerNotes: input.managerNotes,
@@ -528,7 +528,7 @@ export async function createAdminOrderController(
     actorId: request.user?.sub,
     actorName: request.user?.fullName,
     changes: {
-      source: { before: null, after: "PHONE" },
+      source: { before: null, after: "phone" },
       customerName: { before: null, after: order.customerName },
       serviceSlug: { before: null, after: order.serviceSlug },
     },

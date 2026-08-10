@@ -23,7 +23,7 @@ const callProcessStatusEnum = z.enum([
   "ACCEPTED",
 ]);
 
-const orderSourceEnum = z.enum(["WEBSITE", "BOT", "PHONE"]);
+const orderSourceEnum = z.enum(["website", "bot", "phone"]);
 
 const datetimeRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?:[+-]\d{2}:\d{2})?$/;
 

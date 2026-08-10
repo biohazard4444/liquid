@@ -208,7 +208,7 @@ export function serializeOrderAdmin(order: OrderWithRelations | null) {
     reviewComment: order.reviewComment,
     cleaningStartedAt: order.cleaningStartedAt?.toISOString() ?? null,
     cleaningFinishedAt: order.cleaningFinishedAt?.toISOString() ?? null,
-    teamBudget: serializeDecimal((order as any).teamBudget ?? null),
+    teamBudget: serializeDecimal(order.teamBudget ?? null),
     assignedTo: order.assignedTo
       ? { id: order.assignedTo.id, fullName: order.assignedTo.fullName, email: order.assignedTo.email }
       : null,

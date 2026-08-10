@@ -1,5 +1,5 @@
 // Единый источник цен на допуслуги для фронта.
-// Бэкенд берёт цены из backend/src/constants/addons.ts (тот же набор).
+// Бэкенд импортирует этот модуль через backend/src/lib/pricing.ts.
 
 // ─── Addon Prices (slug → price in rubles) ─────────────────────────────────
 

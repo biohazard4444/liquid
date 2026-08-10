@@ -1,7 +1,7 @@
 // Booking slot configuration — single source of truth for scheduling logic
 
 export const SLOT_CONFIG = {
-  workingHours: { start: 9, end: 19 },  // 09:00 — 18:00 inclusive (last slot at 18:00, end is exclusive)
+  workingHours: { start: 9, end: 19 },  // 09:00 — 19:00 exclusive (last slot starts at 18:00)
   clientStepMinutes: 180,               // every 3 hours
   adminStepMinutes: 60,                 // every 1 hour
   bookingLimit: 5,                       // max bookings per slot

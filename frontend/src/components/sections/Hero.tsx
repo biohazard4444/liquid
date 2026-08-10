@@ -51,8 +51,8 @@ export function Hero() {
             <div className="flex flex-col">
               <motion.h1
                 className="text-[1.5rem] font-light leading-tight text-ink sm:text-[1.75rem] md:text-[3.5rem]"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
               >
                 <TextReveal>Профессиональная уборка</TextReveal>
@@ -60,8 +60,8 @@ export function Hero() {
 
               <motion.h1
                 className="text-[1.5rem] font-medium leading-tight text-ink sm:text-[1.75rem] md:text-[3.5rem]"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
               >
                 <TextReveal>в Донецке</TextReveal>
@@ -70,8 +70,8 @@ export function Hero() {
 
             <motion.p
               className="max-w-sm text-body-lg text-ink-light sm:max-w-md"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.7, ease: "easeOut" }}
             >
               <TextReveal>Квартиры, дома, офисы. Фиксированная стоимость до начала работ.</TextReveal>
@@ -79,8 +79,8 @@ export function Hero() {
 
             <motion.div
               className="mt-2 sm:mt-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.9, ease: "easeOut" }}
             >
               <a

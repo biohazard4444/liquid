@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, createContext, useContext } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, XCircle, AlertTriangle, X, Check } from "lucide-react";
+import { XCircle, AlertTriangle, X, Check } from "lucide-react";
 import { TOAST_DURATION_MS } from "@/constants/ui";
 
 type ToastType = "success" | "error" | "warning";

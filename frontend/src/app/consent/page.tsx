@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { EMAIL } from "@/constants/contacts";
+
+export const metadata: Metadata = {
+  title: "Согласие на обработку данных | LIQUID",
+  description: "Согласие на обработку персональных данных клининговой компании LIQUID в Донецке. Какие данные мы собираем и как их используем.",
+  openGraph: {
+    title: "Согласие на обработку данных | LIQUID",
+    description: "Согласие на обработку персональных данных клининговой компании LIQUID в Донецке.",
+    url: "https://liquid-clean.ru/consent",
+  },
+};
 
 export default function ConsentPage() {
   return (

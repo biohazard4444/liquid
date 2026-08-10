@@ -40,7 +40,7 @@ function serializeOrder(order: Prisma.OrderGetPayload<{ include: typeof ORDER_IN
     status: order.status,
     callProcessStatus: order.callProcessStatus,
     quotedPrice: order.quotedPrice?.toString() ?? null,
-    teamBudget: (order as any).teamBudget?.toString() ?? null,
+    teamBudget: order.teamBudget?.toString() ?? null,
     currency: order.currency,
     addons: parseAddons(order.addons),
     comment: order.comment,
