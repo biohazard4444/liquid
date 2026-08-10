@@ -14,6 +14,17 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    // On localhost (dev), always show preloader for testing
+    const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+
+    if (isDev) {
+      // Clear any stale session keys on dev
+      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(NAV_KEY);
+      setShowPreloader(true);
+      return;
+    }
+
     // Check if this is a hard reload (no "navigating" flag = fresh load)
     const isNavigating = sessionStorage.getItem(NAV_KEY);
 
