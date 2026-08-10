@@ -82,10 +82,10 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
     return () => clearTimeout(t);
   }, [phase, percent]);
 
-  // Phase: fill → fade (only when loading is nearly complete)
+  // Phase: fill → fade (only when loading is complete)
   useEffect(() => {
     if (phase !== "fill") return;
-    if (percent >= 95) {
+    if (percent >= 100) {
       const t = setTimeout(() => setPhase("fade"), 400);
       return () => clearTimeout(t);
     }
@@ -105,11 +105,11 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
     return () => { document.body.style.overflow = ""; };
   }, [phase]);
 
-  // Hard fallback: force fade after 5s regardless
+  // Hard fallback: force fade after 8s regardless (slow connections)
   useEffect(() => {
     const t = setTimeout(() => {
       setPhase((prev) => (prev !== "fade" ? "fade" : prev));
-    }, 5000);
+    }, 8000);
     return () => clearTimeout(t);
   }, []);
 
