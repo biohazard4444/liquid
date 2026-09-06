@@ -82,6 +82,7 @@ export const createAdminOrderSchema = z.object({
   comment: z.string().max(500).optional(),
   quotedPrice: z.coerce.number().min(0).max(1_000_000).optional(),
   managerNotes: z.string().max(5000).optional(),
+  promoCode: z.string().trim().max(30).optional(),
 });
 
 export const processOrderSchema = z.object({

@@ -7,8 +7,9 @@ import { useAuthCheck } from "@/lib/hooks/useAuthCheck";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  BarChart3, ShoppingCart, LogOut, Users, Wrench, ScrollText, Ticket, Menu, X,
+  BarChart3, ShoppingCart, LogOut, Users, Wrench, ScrollText, Ticket, Menu, X, Bell,
 } from "lucide-react";
+import { ROLE } from "@/constants/statuses";
 
 const OrdersBoard = dynamic(() => import("@/components/admin/OrdersBoard").then(m => m.OrdersBoard), { ssr: false });
 const CustomersBase = dynamic(() => import("@/components/admin/CustomersBase").then(m => m.CustomersBase), { ssr: false });
@@ -16,24 +17,26 @@ const WorkersManager = dynamic(() => import("@/components/admin/WorkersManager")
 const AuditLogPage = dynamic(() => import("@/components/admin/AuditLogPage").then(m => m.AuditLogPage), { ssr: false });
 const AnalyticsDashboard = dynamic(() => import("@/components/admin/AnalyticsDashboard").then(m => m.AnalyticsDashboard), { ssr: false });
 const PromoCodeManager = dynamic(() => import("@/components/admin/PromoCodeManager").then(m => m.PromoCodeManager), { ssr: false });
+const NotificationSettings = dynamic(() => import("@/components/admin/NotificationSettings").then(m => m.NotificationSettings), { ssr: false });
 
-type Tab = "orders" | "customers" | "workers" | "logs" | "analytics" | "promocodes";
+type Tab = "orders" | "customers" | "workers" | "logs" | "analytics" | "promocodes" | "notifications";
 type OrdersSubTab = "new" | "confirmed" | "callback" | "archive";
 type CustomersSubTab = "orders" | "finance";
 
 const ALL_TABS: { id: Tab; label: string; icon: React.ReactNode; roles: string[] }[] = [
-  { id: "orders", label: "Заявки", icon: <ShoppingCart className="h-4 w-4" />, roles: ["ADMIN", "MANAGER"] },
-  { id: "workers", label: "Сотрудники", icon: <Users className="h-4 w-4" />, roles: ["ADMIN"] },
-  { id: "analytics", label: "Статистика", icon: <BarChart3 className="h-4 w-4" />, roles: ["ADMIN"] },
-  { id: "promocodes", label: "Промокоды", icon: <Ticket className="h-4 w-4" />, roles: ["ADMIN"] },
-  { id: "customers", label: "БД", icon: <Wrench className="h-4 w-4" />, roles: ["ADMIN"] },
-  { id: "logs", label: "Логи", icon: <ScrollText className="h-4 w-4" />, roles: ["ADMIN"] },
+  { id: "orders", label: "Заявки", icon: <ShoppingCart className="h-4 w-4" />, roles: [ROLE.ADMIN, ROLE.MANAGER] },
+  { id: "workers", label: "Сотрудники", icon: <Users className="h-4 w-4" />, roles: [ROLE.ADMIN] },
+  { id: "analytics", label: "Статистика", icon: <BarChart3 className="h-4 w-4" />, roles: [ROLE.ADMIN] },
+  { id: "promocodes", label: "Промокоды", icon: <Ticket className="h-4 w-4" />, roles: [ROLE.ADMIN] },
+  { id: "customers", label: "БД", icon: <Wrench className="h-4 w-4" />, roles: [ROLE.ADMIN] },
+  { id: "logs", label: "Логи", icon: <ScrollText className="h-4 w-4" />, roles: [ROLE.ADMIN] },
+  { id: "notifications", label: "Уведомления", icon: <Bell className="h-4 w-4" />, roles: [ROLE.ADMIN, ROLE.MANAGER] },
 ];
 
 export default function AdminClient() {
   const router = useRouter();
   const { isAuth, checking, userRole, handleLogout } = useAuthCheck({
-    redirectIfRole: "WORKER",
+    redirectIfRole: ROLE.WORKER,
     redirectTo: "/worker",
   });
   const [activeTab, setActiveTab] = useState<Tab>("orders");
@@ -158,6 +161,7 @@ export default function AdminClient() {
         {activeTab === "logs" && <AuditLogPage />}
         {activeTab === "analytics" && <AnalyticsDashboard />}
         {activeTab === "promocodes" && <PromoCodeManager />}
+        {activeTab === "notifications" && <NotificationSettings />}
       </main>
     </div>
   );

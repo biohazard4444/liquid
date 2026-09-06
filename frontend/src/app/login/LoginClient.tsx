@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { login } from "@/lib/admin/auth";
 import { STORAGE_KEYS } from "@/constants/storage-keys";
+import { ROLE } from "@/constants/statuses";
 
 export default function LoginClient() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function LoginClient() {
   }, []);
 
   const redirectByRole = (role: string | null) => {
-    if (role === "WORKER") {
+    if (role === ROLE.WORKER) {
       router.replace("/worker");
     } else {
       router.replace("/admin");

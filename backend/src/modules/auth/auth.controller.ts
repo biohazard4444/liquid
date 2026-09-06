@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { config } from "../../config/env.js";
+import { API_PREFIX, REFRESH_TOKEN_TTL_SECONDS, ACCESS_TOKEN_TTL_SECONDS } from "../../config/constants.js";
 import { loginBodySchema } from "./auth.schema.js";
 import {
   cleanupRefreshTokens,
@@ -23,11 +24,11 @@ import {
  * part of the app.
  */
 const REFRESH_COOKIE_OPTIONS = {
-  path: "/api/v1/auth",
+  path: `${API_PREFIX}/auth`,
   httpOnly: true,
   secure: true,
   sameSite: "lax" as const,
-  maxAge: 7 * 24 * 60 * 60, // 7 days (seconds)
+  maxAge: REFRESH_TOKEN_TTL_SECONDS,
 };
 
 const ACCESS_COOKIE_OPTIONS = {
@@ -35,7 +36,7 @@ const ACCESS_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: true,
   sameSite: "lax" as const,
-  maxAge: 15 * 60, // 15 minutes (seconds)
+  maxAge: ACCESS_TOKEN_TTL_SECONDS,
 };
 
 /**

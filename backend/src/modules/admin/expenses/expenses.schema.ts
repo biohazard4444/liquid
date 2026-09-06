@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const expenseCategoryEnum = z.enum([
-  "WORKER_WAGE", "MATERIALS", "TRANSPORT", "RENT", "OTHER",
+  "WORKER_WAGE", "MATERIALS", "TRANSPORT", "RENT", "PROMO_COMMISSION", "OTHER",
 ]);
 
 export const createExpenseSchema = z.object({

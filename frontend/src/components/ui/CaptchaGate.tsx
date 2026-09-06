@@ -4,8 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Shield } from "lucide-react";
 import { SmartCaptcha } from "./SmartCaptcha";
-
-const CAPTCHA_TOKEN_KEY = "liquid_captcha_verified";
+import { STORAGE_KEYS } from "../../constants/storage-keys";
 
 export function CaptchaGate({ children }: { children: React.ReactNode }) {
   const [verified, setVerified] = useState<boolean | null>(null);
@@ -16,13 +15,13 @@ export function CaptchaGate({ children }: { children: React.ReactNode }) {
       setVerified(true);
       return;
     }
-    const token = localStorage.getItem(CAPTCHA_TOKEN_KEY);
+    const token = localStorage.getItem(STORAGE_KEYS.CAPTCHA_VERIFIED);
     setVerified(!!token);
   }, []);
 
   const handleVerified = (token: string | null) => {
     if (token) {
-      localStorage.setItem(CAPTCHA_TOKEN_KEY, "1");
+      localStorage.setItem(STORAGE_KEYS.CAPTCHA_VERIFIED, "1");
       setVerified(true);
     }
   };

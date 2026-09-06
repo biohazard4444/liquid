@@ -45,6 +45,7 @@ export const EXPENSE_COLORS: Record<string, string> = {
   MATERIALS: "#22c55e",
   TRANSPORT: "#f59e0b",
   RENT: "#8b5cf6",
+  PROMO_COMMISSION: "#ec4899",
   OTHER: "#6b7280",
 };
 
@@ -63,3 +64,14 @@ export const TEXT_PLACEHOLDER = "#D1D5DB";
 // ─── Background colors ────────────────────────────────────────────────────
 
 export const BG_PRELOADER = "#F8FAFC";
+
+// ─── Accent shadows (rgba derived from ACCENT_COLOR #6fb6ed = rgb 111,182,237) ──
+
+export const ACCENT_SHADOW_SM = "0 4px 16px rgba(111,182,237,0.4)";
+export const ACCENT_SHADOW_MD = "0 6px 24px rgba(111,182,237,0.55)";
+export const ACCENT_SHADOW_FOCUS = "0 0 0 4px rgba(111,182,237,0.3)";
+export const ACCENT_GLOW = "0 0 16px rgba(111,182,237,0.5)";
+
+// ─── Misc ──────────────────────────────────────────────────────────────────
+
+export const CHART_BORDER = "#ffffff";

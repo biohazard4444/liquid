@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { WorkerOrders } from "@/components/worker/WorkerOrders";
 import { WorkerStats } from "@/components/worker/WorkerStats";
 import { useAuthCheck } from "@/lib/hooks/useAuthCheck";
+import { ROLE } from "@/constants/statuses";
 import Link from "next/link";
 import Image from "next/image";
 import { LogOut } from "lucide-react";
@@ -11,7 +12,7 @@ import { LogOut } from "lucide-react";
 export default function WorkerClient() {
   const router = useRouter();
   const { isAuth, checking, handleLogout } = useAuthCheck({
-    allowedRoles: ["WORKER"],
+    allowedRoles: [ROLE.WORKER],
     redirectTo: "/admin",
   });
 

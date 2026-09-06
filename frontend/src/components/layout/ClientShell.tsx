@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Preloader } from "@/components/ui/preloader";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { registerServiceWorker } from "@/lib/sw-register";
 
 const STORAGE_KEY = "introPlayed";
 const NAV_KEY = "navigating";
@@ -12,6 +13,11 @@ const NAV_KEY = "navigating";
 export function ClientShell({ children }: { children: React.ReactNode }) {
   const [showPreloader, setShowPreloader] = useState(true);
   const pathname = usePathname();
+
+  // Register Service Worker for push notifications
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
 
   useEffect(() => {
     // On localhost (dev), always show preloader for testing

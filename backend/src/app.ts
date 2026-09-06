@@ -8,6 +8,7 @@ import swaggerUi from "@fastify/swagger-ui";
 import fastify from "fastify";
 import type { FastifyError } from "fastify";
 import { config, corsOrigins, swaggerServerUrl } from "./config/env.js";
+import { API_PREFIX } from "./config/constants.js";
 import { prismaPlugin } from "./plugins/prisma.js";
 import { apiRoutes } from "./routes/index.js";
 
@@ -82,7 +83,7 @@ export async function buildApp() {
     await app.register(swaggerUi, { routePrefix: "/docs" });
   }
 
-  await app.register(apiRoutes, { prefix: "/api/v1" });
+  await app.register(apiRoutes, { prefix: API_PREFIX });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
     request.log.error({ error }, "Unhandled request error");

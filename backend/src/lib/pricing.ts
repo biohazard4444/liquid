@@ -1,4 +1,5 @@
-import { ADDON_PRICES, MIN_ORDER_PRICE } from "../../shared/pricing.js";
+import { ADDON_PRICES, MIN_ORDER_PRICE } from "../../../shared/pricing.js";
+import { PRICE_ROUNDING_BASE, PRICE_PSYCHOLOGICAL_OFFSET } from "../config/constants.js";
 
 export function computeServerPrice(
   serviceBasePrice: number,
@@ -17,5 +18,5 @@ export function computeServerPrice(
     }
   }
   if (!skipMinimum && total < MIN_ORDER_PRICE) return MIN_ORDER_PRICE;
-  return Math.floor(total / 100) * 100 - 1;
+  return Math.floor(total / PRICE_ROUNDING_BASE) * PRICE_ROUNDING_BASE - PRICE_PSYCHOLOGICAL_OFFSET;
 }

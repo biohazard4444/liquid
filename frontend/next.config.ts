@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
+const devOrigins = (process.env.NEXT_PUBLIC_ALLOWED_DEV_ORIGINS || "http://localhost:3000")
+  .split(",").map((s) => s.trim()).filter(Boolean);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  allowedDevOrigins: ["http://192.168.88.71:3000", "http://192.168.0.197:3000", "http://localhost:3000"],
+  poweredByHeader: false,
+  allowedDevOrigins: devOrigins,
   async headers() {
     return [
       {
@@ -13,6 +17,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "X-XSS-Protection", value: "1; mode=block" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
         ],
       },
     ];

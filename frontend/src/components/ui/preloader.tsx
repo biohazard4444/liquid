@@ -5,6 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useAssetLoading } from "@/lib/hooks/use-asset-loading";
 import { ACCENT_COLOR, BG_PRELOADER } from "@/constants/colors";
 
+const PRELOADER_FILL_DELAY_MS = 80;
+const PRELOADER_FADE_DELAY_MS = 350;
+
 type Phase = "fill" | "fade";
 
 export function Preloader({ onComplete }: { onComplete?: () => void }) {
@@ -15,7 +18,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
   useEffect(() => {
     if (phase !== "fill") return;
     if (realPercent >= 100) {
-      const t = setTimeout(() => setPhase("fade"), 80);
+      const t = setTimeout(() => setPhase("fade"), PRELOADER_FILL_DELAY_MS);
       return () => clearTimeout(t);
     }
   }, [phase, realPercent]);
@@ -23,7 +26,7 @@ export function Preloader({ onComplete }: { onComplete?: () => void }) {
   // fade → done
   useEffect(() => {
     if (phase !== "fade") return;
-    const t = setTimeout(() => onComplete?.(), 350);
+    const t = setTimeout(() => onComplete?.(), PRELOADER_FADE_DELAY_MS);
     return () => clearTimeout(t);
   }, [phase, onComplete]);
 

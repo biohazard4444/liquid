@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
+import { REFRESH_TOKEN_TTL_MS } from "./constants.js";
 
 const baseSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -10,8 +11,11 @@ const baseSchema = z.object({
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(200),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
-  REFRESH_TOKEN_TTL_MS: z.coerce.number().int().positive().default(7 * 24 * 60 * 60 * 1_000),
+  REFRESH_TOKEN_TTL_MS: z.coerce.number().int().positive().default(REFRESH_TOKEN_TTL_MS),
   SWAGGER_SERVER_URL: z.string().optional(),
+  VAPID_PUBLIC_KEY: z.string().min(1),
+  VAPID_PRIVATE_KEY: z.string().min(1),
+  VAPID_SUBJECT: z.string().default("mailto:admin@liquid-clean.ru"),
 });
 
 const envSchema = baseSchema.refine(

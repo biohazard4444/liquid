@@ -2,8 +2,10 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { createPublicOrderSchema, publicOrderIdSchema, rateOrderSchema } from "./orders.schema.js";
 import { serializeOrderPublic, parseAddons } from "../../lib/serializers.js";
 import { computeServerPrice } from "../../lib/pricing.js";
+import { MAX_DISPLAY_ID_RETRIES } from "../../config/constants.js";
 import { generateDisplayId } from "../../lib/utils.js";
 import { checkSlotAvailable, validateDateRange, validateLeadTime } from "../../lib/slots.js";
+import { sendPushToRole } from "../../lib/push.js";
 
 export async function createPublicOrderController(
   request: FastifyRequest,
@@ -84,7 +86,7 @@ export async function createPublicOrderController(
       let orderTotal = basePrice * area;
 
       if (input.addons && input.addons.length > 0) {
-        const { ADDON_PRICES } = await import("../../../shared/pricing.js");
+        const { ADDON_PRICES } = await import("../../../../shared/pricing.js");
         for (const addon of input.addons) {
           const unitPrice = ADDON_PRICES[addon.slug] || 0;
           orderTotal += unitPrice * addon.qty;
@@ -110,7 +112,6 @@ export async function createPublicOrderController(
 
   const telegramUsername = input.telegramUsername?.trim() || null;
 
-  const MAX_DISPLAY_ID_RETRIES = 5;
   let order;
 
   for (let attempt = 0; attempt < MAX_DISPLAY_ID_RETRIES; attempt++) {
@@ -227,6 +228,14 @@ export async function createPublicOrderController(
     },
   }).catch((err) => request.log.warn({ err, orderId: order.id }, "Failed to create cold call"));
 
+  // Fire-and-forget: notify admin/managers of new order
+  sendPushToRole(request.server.prisma, ["ADMIN", "MANAGER"], {
+    title: "Новая заявка",
+    body: `Поступила заявка #${order.displayId} — ${order.serviceTitle}`,
+    url: "/admin",
+    tag: `new-order-${order.id}`,
+  }).catch((err) => request.log.warn({ err, orderId: order.id }, "Push notification failed"));
+
   return reply.code(201).send(serializeOrderPublic(order));
 }
 
@@ -273,6 +282,12 @@ export async function getPublicOrderController(
     addons: parseAddons(order.addons),
     scheduledStart: order.scheduledStart.toISOString(),
     scheduledEnd: order.scheduledEnd?.toISOString() ?? null,
+    customerName: order.customerName,
+    customerPhone: order.customerPhone,
+    customerEmail: order.customerEmail,
+    telegramUsername: order.telegramUsername,
+    addressLine1: order.addressLine1,
+    comment: order.comment,
     reviewRating: order.reviewRating,
     reviewComment: order.reviewComment,
     createdAt: order.createdAt.toISOString(),
@@ -310,7 +325,7 @@ export async function rateOrderController(
 
   const order = await request.server.prisma.order.findUnique({
     where: { id },
-    select: { id: true, status: true, reviewRating: true },
+    select: { id: true, displayId: true, status: true, reviewRating: true },
   });
 
   if (!order) {
@@ -353,6 +368,14 @@ export async function rateOrderController(
       message: "Заказ уже был оценён"
     });
   }
+
+  // Fire-and-forget: notify admin/managers of new rating
+  sendPushToRole(request.server.prisma, ["ADMIN", "MANAGER"], {
+    title: "Новая оценка",
+    body: `Заказ #${order.displayId}: ${rating}⭐`,
+    url: "/admin",
+    tag: `rating-${order.id}`,
+  }).catch(() => {});
 
   return reply.code(200).send({
     reviewRating: rating,

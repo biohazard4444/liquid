@@ -1,5 +1,6 @@
 // SHARED: используется админкой (components/admin) — менять с осторожностью
 import { MIN_PRICE } from "@/constants/calculator-data";
+import { ORDER_STATUS, CALL_PROCESS_STATUS } from "@/constants/statuses";
 
 // ─── Timezone Helper ──────────────────────────────────────────────────────
 
@@ -93,18 +94,18 @@ export const sourceLabels: Record<string, string> = {
 };
 
 export const callProcessStatusConfig: Record<string, { label: string; color: string; bg: string }> = {
-  NEW: { label: "Новая", color: "text-[#3b82f6]", bg: "bg-blue-50" },
-  CALLBACK: { label: "Перезвонить", color: "text-[#f59e0b]", bg: "bg-amber-50" },
-  DECLINED: { label: "Отказ", color: "text-[#ef4444]", bg: "bg-red-50" },
-  ACCEPTED: { label: "Согласился", color: "text-[#22c55e]", bg: "bg-green-50" },
+  [CALL_PROCESS_STATUS.NEW]: { label: "Новая", color: "text-[#3b82f6]", bg: "bg-blue-50" },
+  [CALL_PROCESS_STATUS.CALLBACK]: { label: "Перезвонить", color: "text-[#f59e0b]", bg: "bg-amber-50" },
+  [CALL_PROCESS_STATUS.DECLINED]: { label: "Отказ", color: "text-[#ef4444]", bg: "bg-red-50" },
+  [CALL_PROCESS_STATUS.ACCEPTED]: { label: "Согласился", color: "text-[#22c55e]", bg: "bg-green-50" },
 };
 
 export const clientStatusConfig: Record<string, { label: string; color: string; bg: string; dot: string }> = {
-  NEW: { label: "Создана", color: "text-[#3b82f6]", bg: "bg-blue-50", dot: "bg-[#3b82f6]" },
-  CONFIRMED: { label: "Принята", color: "text-[#6366f1]", bg: "bg-indigo-50", dot: "bg-[#6366f1]" },
-  IN_PROGRESS: { label: "Уборка", color: "text-[#f59e0b]", bg: "bg-amber-50", dot: "bg-[#f59e0b]" },
-  COMPLETED: { label: "Завершена", color: "text-[#22c55e]", bg: "bg-green-50", dot: "bg-[#22c55e]" },
-  CANCELLED: { label: "Отменена", color: "text-[#ef4444]", bg: "bg-red-50", dot: "bg-[#ef4444]" },
+  [ORDER_STATUS.NEW]: { label: "Создана", color: "text-[#3b82f6]", bg: "bg-blue-50", dot: "bg-[#3b82f6]" },
+  [ORDER_STATUS.CONFIRMED]: { label: "Принята", color: "text-[#6366f1]", bg: "bg-indigo-50", dot: "bg-[#6366f1]" },
+  [ORDER_STATUS.IN_PROGRESS]: { label: "Уборка", color: "text-[#f59e0b]", bg: "bg-amber-50", dot: "bg-[#f59e0b]" },
+  [ORDER_STATUS.COMPLETED]: { label: "Завершена", color: "text-[#22c55e]", bg: "bg-green-50", dot: "bg-[#22c55e]" },
+  [ORDER_STATUS.CANCELLED]: { label: "Отменена", color: "text-[#ef4444]", bg: "bg-red-50", dot: "bg-[#ef4444]" },
 };
 
 export const auditActionLabels: Record<string, string> = {

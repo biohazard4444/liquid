@@ -48,6 +48,8 @@ export const metadata: Metadata = {
     "google-site-verification": "kgCl2-1C4hhTYpz5S3FRyjY6svqNeoOWgxGnkKNEmR8",
     "yandex-verification": "9295fc54bea48d41",
     "twitter:card": "summary_large_image",
+    "twitter:title": "Клининг Донецк — генеральная уборка квартир | LIQUID",
+    "twitter:description": "Клининговая компания LIQUID в Донецке. Уборка квартир и домов по фиксированной цене за м². Работаем по чек-листу.",
     "twitter:image": "https://liquid-clean.ru/og-image.png",
   },
 };
@@ -60,6 +62,11 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#4DA8E8" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <LocalBusinessSchema />
       </head>
       <body className="font-sans text-ink antialiased flex flex-col min-h-screen">

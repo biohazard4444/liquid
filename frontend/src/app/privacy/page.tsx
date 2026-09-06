@@ -8,6 +8,7 @@ import { PHONE_RAW, PHONE_DISPLAY, EMAIL } from "@/constants/contacts";
 export const metadata: Metadata = {
   title: "Политика конфиденциальности | LIQUID",
   description: "Политика конфиденциальности клининговой компании LIQUID в Донецке. Порядок обработки и защиты персональных данных клиентов.",
+  alternates: { canonical: "https://liquid-clean.ru/privacy" },
   openGraph: {
     title: "Политика конфиденциальности | LIQUID",
     description: "Политика конфиденциальности клининговой компании LIQUID в Донецке.",

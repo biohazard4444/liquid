@@ -15,6 +15,7 @@ import { slotsRoutes } from "../modules/slots/slots.routes.js";
 import { configRoutes } from "../modules/config/config.routes.js";
 import { adminPromoCodeRoutes, publicPromoCodeRoutes } from "../modules/admin/promocodes/promocodes.routes.js";
 import { adminExpensesRoutes } from "../modules/admin/expenses/expenses.routes.js";
+import { pushRoutes } from "../modules/push/push.routes.js";
 
 export const apiRoutes: FastifyPluginAsync = async (app) => {
   await app.register(healthRoutes, { prefix: "/health" });
@@ -34,4 +35,5 @@ export const apiRoutes: FastifyPluginAsync = async (app) => {
   await app.register(adminPromoCodeRoutes, { prefix: "/admin/promocodes" });
   await app.register(adminExpensesRoutes, { prefix: "/admin/expenses" });
   await app.register(workerRoutes, { prefix: "/worker" });
+  await app.register(pushRoutes, { prefix: "/push" });
 };

@@ -48,9 +48,9 @@ export function Services() {
       {/* BLOCK-04: Наши услуги — карточки с ценами */}
       <div className="mx-auto max-w-content px-4 sm:px-6 md:px-10">
         <ScrollReveal>
-          <p className="mb-4 sm:mb-6 text-center text-xs sm:text-caption uppercase tracking-widest text-ink-faint">
+          <h2 className="mb-4 sm:mb-6 text-center text-xs sm:text-caption uppercase tracking-widest text-ink-faint">
             <TextReveal>Наши услуги</TextReveal>
-          </p>
+          </h2>
         </ScrollReveal>
 
         <div className="mx-auto max-w-5xl rounded-xl sm:rounded-2xl border-0 sm:bg-white px-4 py-2 sm:px-5 sm:py-3 md:px-6 md:py-4">

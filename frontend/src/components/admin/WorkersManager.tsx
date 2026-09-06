@@ -13,6 +13,7 @@ import type { Worker, UserRole } from "@/lib/types/order";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { telegramUrl } from "@/constants/contacts";
+import { ROLE } from "@/constants/statuses";
 
 export function WorkersManager() {
   const { toast } = useToast();
@@ -34,7 +35,7 @@ export function WorkersManager() {
   const [newPhone, setNewPhone] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newTelegram, setNewTelegram] = useState("");
-  const [newRole, setNewRole] = useState<UserRole>("WORKER");
+  const [newRole, setNewRole] = useState<UserRole>(ROLE.WORKER);
   const [newPassword, setNewPassword] = useState("");
 
   // Edit form
@@ -47,9 +48,9 @@ export function WorkersManager() {
 
   // Collapsible sections
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    WORKER: true,
-    MANAGER: true,
-    ADMIN: true,
+    [ROLE.WORKER]: true,
+    [ROLE.MANAGER]: true,
+    [ROLE.ADMIN]: true,
   });
 
   const toggleSection = (role: string) => {
@@ -86,7 +87,7 @@ export function WorkersManager() {
         role: newRole,
         password: newPassword.trim() || undefined,
       });
-      setNewName(""); setNewPhone(""); setNewEmail(""); setNewTelegram(""); setNewRole("WORKER"); setNewPassword("");
+      setNewName(""); setNewPhone(""); setNewEmail(""); setNewTelegram(""); setNewRole(ROLE.WORKER); setNewPassword("");
       setShowForm(false);
       loadWorkers();
     } catch (err: any) {
@@ -181,16 +182,16 @@ export function WorkersManager() {
   };
 
   const resetForm = () => {
-    setNewName(""); setNewPhone(""); setNewEmail(""); setNewTelegram(""); setNewRole("WORKER"); setNewPassword("");
+    setNewName(""); setNewPhone(""); setNewEmail(""); setNewTelegram(""); setNewRole(ROLE.WORKER); setNewPassword("");
   };
 
   const activeCount = workers.filter((w) => w.isActive).length;
   const inactiveCount = workers.filter((w) => !w.isActive).length;
 
   const roleGroups = [
-    { role: "WORKER", label: "Работники", icon: "🔧" },
-    { role: "MANAGER", label: "Менеджеры", icon: "👤" },
-    { role: "ADMIN", label: "Администраторы", icon: "🛡" },
+    { role: ROLE.WORKER, label: "Работники", icon: "🔧" },
+    { role: ROLE.MANAGER, label: "Менеджеры", icon: "👤" },
+    { role: ROLE.ADMIN, label: "Администраторы", icon: "🛡" },
   ];
 
   return (
@@ -259,9 +260,9 @@ export function WorkersManager() {
                   <label className="mb-1 block text-xs font-medium text-gray-500">Роль</label>
                   <select value={newRole} onChange={(e) => setNewRole(e.target.value as UserRole)}
                     className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30">
-                    <option value="WORKER">Исполнитель</option>
-                    <option value="MANAGER">Менеджер</option>
-                    <option value="ADMIN">Администратор</option>
+                    <option value={ROLE.WORKER}>Исполнитель</option>
+                    <option value={ROLE.MANAGER}>Менеджер</option>
+                    <option value={ROLE.ADMIN}>Администратор</option>
                   </select>
                 </div>
                 <div>
@@ -304,7 +305,7 @@ export function WorkersManager() {
       ) : (
         <div className="space-y-4">
           {roleGroups.map(({ role, label }) => {
-            const roleWorkers = workers.filter((w) => (w.role || "WORKER") === role);
+            const roleWorkers = workers.filter((w) => (w.role || ROLE.WORKER) === role);
             if (roleWorkers.length === 0) return null;
             const isExpanded = expandedSections[role] !== false;
 

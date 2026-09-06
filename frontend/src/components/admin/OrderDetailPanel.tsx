@@ -19,6 +19,7 @@ import { useScrollLock } from "@/lib/hooks/useScrollLock";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { AdminPhoneInput } from "@/components/ui/PhoneInput";
 import { FIELD_LABELS, STATUS_LABELS, FIELD_STATUS_LABELS } from "@/lib/admin/labels";
+import { ORDER_STATUS } from "@/constants/statuses";
 import { InfoSection } from "./order-detail/InfoSection";
 import { DetailsSection } from "./order-detail/DetailsSection";
 import { PricingSection } from "./order-detail/PricingSection";
@@ -58,6 +59,8 @@ const fieldRoSelect = fieldRo + " appearance-none";
 const fieldEditSelect = fieldEdit + " appearance-none cursor-pointer";
 const fieldRoTextarea = fieldRo + " resize-none overflow-hidden min-h-[34px]";
 const fieldEditTextarea = fieldEdit + " resize-none";
+
+const SCROLL_RESTORE_TIMEOUT_MS = 1500;
 
 function useAutoResize(value: string, minRows = 1, maxRows = 12) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -404,7 +407,7 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
   // Load workers & audit
   useEffect(() => {
     if (!order) return;
-    getWorkers(true).then(setWorkers).catch(console.error);
+    getWorkers().then(setWorkers).catch(console.error);
     getAuditLogs({ entityType: "order", entityId: order.id, limit: 100 })
       .then((r) => {
         const sorted = r.data.sort((a: AuditLogEntry, b: AuditLogEntry) => a.createdAt.localeCompare(b.createdAt));
@@ -444,7 +447,7 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
   // Refresh workers when picker is opened (in case new workers were added)
   useEffect(() => {
     if (showWorkerPicker) {
-      getWorkers(true).then(setWorkers).catch(console.error);
+      getWorkers().then(setWorkers).catch(console.error);
     }
   }, [showWorkerPicker]);
 
@@ -790,7 +793,7 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
                     <button onClick={() => {
                       scrollRestoreRef.current = panelRef.current?.scrollTop ?? 0;
                       saveAll();
-                      setTimeout(() => { scrollRestoreRef.current = null; }, 1500);
+                      setTimeout(() => { scrollRestoreRef.current = null; }, SCROLL_RESTORE_TIMEOUT_MS);
                     }} disabled={savingClient}
                       className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50 transition-colors shadow-sm shadow-accent/20">
                       {savingClient ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
@@ -808,7 +811,7 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
                 </div>
 
                 {/* Quick Actions — только для новых заявок */}
-                {order.status === "NEW" && (
+                {order.status === ORDER_STATUS.NEW && (
                 <>
                 <div className="flex gap-1.5">
                   <button onClick={() => setActiveAction(activeAction === "DECLINED" ? null : "DECLINED")}
@@ -1257,14 +1260,14 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
               </Section>
 
               {/* Cancel Reason — editable for CANCELLED orders */}
-              {order.status === "CANCELLED" && (
+              {order.status === ORDER_STATUS.CANCELLED && (
                 <Section title="Причина отмены" icon={<XCircle className="h-3.5 w-3.5" />}>
                   <NotesField value={cancelReason} onChange={setCancelReason} />
                 </Section>
               )}
 
               {/* Review — only for COMPLETED orders */}
-              {order.status === "COMPLETED" && (
+              {order.status === ORDER_STATUS.COMPLETED && (
                 <Section title="Отзыв клиента" icon={<Check className="h-3.5 w-3.5" />}>
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-3">
@@ -1286,7 +1289,7 @@ export function OrderDetailPanel({ order, onClose, onUpdated, onProcess }: {
               )}
 
               {/* Cleaning Details — for IN_PROGRESS or COMPLETED */}
-              {(order.status === "IN_PROGRESS" || order.status === "COMPLETED") && (
+              {(order.status === ORDER_STATUS.IN_PROGRESS || order.status === ORDER_STATUS.COMPLETED) && (
                 <Section title="Детали уборки" icon={<Clock className="h-3.5 w-3.5" />}>
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-3">

@@ -1,6 +1,7 @@
 import type { LoginInput, LoginResponse } from "../types/auth";
 import { api, setUserRole } from "../api/client";
 import { STORAGE_KEYS } from "@/constants/storage-keys";
+import { ROLE } from "@/constants/statuses";
 
 export async function login(input: LoginInput): Promise<LoginResponse> {
   const res = await api.post<LoginResponse>("/auth/login", input);
@@ -14,7 +15,7 @@ export async function login(input: LoginInput): Promise<LoginResponse> {
 export async function validateToken(role?: string): Promise<boolean> {
   try {
     // Token is in httpOnly cookie — just try to access a protected endpoint
-    const endpoint = role === "WORKER" ? "/worker/orders?limit=1" : "/admin/orders?limit=1";
+    const endpoint = role === ROLE.WORKER ? "/worker/orders?limit=1" : "/admin/orders?limit=1";
     await api.get(endpoint);
     return true;
   } catch {

@@ -138,6 +138,7 @@ export interface CreateAdminOrderInput {
   comment?: string;
   quotedPrice?: number;
   managerNotes?: string;
+  promoCode?: string;
 }
 
 export interface ProcessOrderInput {

@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { TOP_SERVICES_LIMIT, CHART_DATA_LIMIT } from "../../../config/constants.js";
 
 export async function getAnalyticsController(
   request: FastifyRequest,
@@ -18,7 +19,7 @@ export async function getAnalyticsController(
         _count: { id: true },
         _sum: { quotedPrice: true },
         orderBy: { _count: { id: "desc" } },
-        take: 10,
+        take: TOP_SERVICES_LIMIT,
       }),
       prisma.coldCall.count(),
       prisma.coldCall.count({ where: { status: "SUCCESSFUL" } }),
@@ -49,7 +50,7 @@ export async function getAnalyticsController(
           createdAt: true,
         },
         orderBy: { createdAt: "desc" },
-        take: 1000,
+        take: CHART_DATA_LIMIT,
       }),
     ]);
 

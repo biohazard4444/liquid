@@ -23,7 +23,7 @@ export function WorkersSection({
   const [allWorkers, setAllWorkers] = useState<Worker[]>([]);
 
   useEffect(() => {
-    if (showPicker && allWorkers.length === 0) {
+    if (showPicker) {
       getWorkers().then(setAllWorkers).catch(() => {});
     }
   }, [showPicker]);

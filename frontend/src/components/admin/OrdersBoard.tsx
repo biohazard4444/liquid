@@ -13,6 +13,7 @@ import {
   callProcessStatusConfig, sourceLabels, ROLLBACK_MAP, ROLLBACK_LABELS,
 } from "@/lib/utils";
 import { additionalServiceNames, MIN_PRICE } from "@/constants/calculator-data";
+import { ORDER_STATUS, CALL_PROCESS_STATUS } from "@/constants/statuses";
 import { telegramUrl } from "@/constants/contacts";
 import { useServicesContext } from "@/components/layout/ServicesProvider";
 import { STORAGE_KEYS } from "@/constants/storage-keys";
@@ -32,10 +33,10 @@ const sourceIconMap: Record<string, React.ReactNode> = {
 };
 
 const statusFilterMap: Record<string, string[]> = {
-  new: ["NEW"],
-  confirmed: ["CONFIRMED", "IN_PROGRESS"],
-  callback: ["NEW", "CONFIRMED", "IN_PROGRESS"],
-  archive: ["COMPLETED", "CANCELLED"],
+  new: [ORDER_STATUS.NEW],
+  confirmed: [ORDER_STATUS.CONFIRMED, ORDER_STATUS.IN_PROGRESS],
+  callback: [ORDER_STATUS.NEW, ORDER_STATUS.CONFIRMED, ORDER_STATUS.IN_PROGRESS],
+  archive: [ORDER_STATUS.COMPLETED, ORDER_STATUS.CANCELLED],
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -102,9 +103,9 @@ function WorkerNames({ order }: { order: Order }) {
 // ─── Action buttons (standardized 40×40) ───────────────────────────────────
 
 const STATUS_FORWARD: Record<string, { status: string; label: string; color: string }> = {
-  NEW: { status: "CONFIRMED", label: "Принять", color: "bg-indigo-500 hover:bg-indigo-600 text-white" },
-  CONFIRMED: { status: "IN_PROGRESS", label: "Уборка", color: "bg-accent hover:bg-accent-hover text-white" },
-  IN_PROGRESS: { status: "COMPLETED", label: "Завершено", color: "bg-accent hover:bg-accent-hover text-white" },
+  [ORDER_STATUS.NEW]: { status: ORDER_STATUS.CONFIRMED, label: "Принять", color: "bg-indigo-500 hover:bg-indigo-600 text-white" },
+  [ORDER_STATUS.CONFIRMED]: { status: ORDER_STATUS.IN_PROGRESS, label: "Уборка", color: "bg-accent hover:bg-accent-hover text-white" },
+  [ORDER_STATUS.IN_PROGRESS]: { status: ORDER_STATUS.COMPLETED, label: "Завершено", color: "bg-accent hover:bg-accent-hover text-white" },
 };
 
 function CardActions({ order, onProcess, onRefresh }: {
@@ -114,7 +115,7 @@ function CardActions({ order, onProcess, onRefresh }: {
 }) {
   const canRollback = order.status in ROLLBACK_MAP;
   const forward = STATUS_FORWARD[order.status];
-  const canProcess = (order.status === "NEW" && (order.callProcessStatus === "NEW" || !order.callProcessStatus)) || order.callProcessStatus === "CALLBACK";
+  const canProcess = (order.status === ORDER_STATUS.NEW && (order.callProcessStatus === CALL_PROCESS_STATUS.NEW || !order.callProcessStatus)) || order.callProcessStatus === CALL_PROCESS_STATUS.CALLBACK;
   const { getAreaPrice, getAddonPrice } = useServicesContext();
 
   // Calculate expected price (before rounding) to detect real discount
@@ -401,16 +402,16 @@ export function OrdersBoard({ filter, subTabs, activeSubTab, onSubTabChange }: {
       const filtered = allOrders.filter((o) => {
         if (!allowed.includes(o.status)) return false;
         if (filter === "new") {
-          return o.callProcessStatus === "NEW";
+          return o.callProcessStatus === CALL_PROCESS_STATUS.NEW;
         }
         if (filter === "callback") {
-          return o.callProcessStatus === "CALLBACK";
+          return o.callProcessStatus === CALL_PROCESS_STATUS.CALLBACK;
         }
         if (filter === "archive") {
-          if (archiveTab === "completed" && o.status !== "COMPLETED") return false;
-          if (archiveTab === "cancelled" && o.status !== "CANCELLED") return false;
+          if (archiveTab === "completed" && o.status !== ORDER_STATUS.COMPLETED) return false;
+          if (archiveTab === "cancelled" && o.status !== ORDER_STATUS.CANCELLED) return false;
         }
-        if (o.status === "NEW" && o.callProcessStatus === "NEW") return false;
+        if (o.status === ORDER_STATUS.NEW && o.callProcessStatus === CALL_PROCESS_STATUS.NEW) return false;
         return true;
       });
       // For callback tab, sort by nextFollowUpAt ASC (earliest first)
@@ -423,7 +424,7 @@ export function OrdersBoard({ filter, subTabs, activeSubTab, onSubTabChange }: {
       }
       // For confirmed tab, sort by status priority (CONFIRMED first, then IN_PROGRESS)
       if (filter === "confirmed") {
-        const statusPriority: Record<string, number> = { CONFIRMED: 0, IN_PROGRESS: 1 };
+        const statusPriority: Record<string, number> = { [ORDER_STATUS.CONFIRMED]: 0, [ORDER_STATUS.IN_PROGRESS]: 1 };
         filtered.sort((a, b) => (statusPriority[a.status] ?? 2) - (statusPriority[b.status] ?? 2));
       }
       setOrders(filtered);
@@ -641,22 +642,22 @@ export function OrdersBoard({ filter, subTabs, activeSubTab, onSubTabChange }: {
           {filter === "confirmed" ? (
             <>
               {/* CONFIRMED group */}
-              {filteredOrders.some((o) => o.status === "CONFIRMED") && (
+              {filteredOrders.some((o) => o.status === ORDER_STATUS.CONFIRMED) && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">Принята ({filteredOrders.filter((o) => o.status === "CONFIRMED").length})</h3>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">Принята ({filteredOrders.filter((o) => o.status === ORDER_STATUS.CONFIRMED).length})</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {filteredOrders.filter((o) => o.status === "CONFIRMED").map((order) => (
+                    {filteredOrders.filter((o) => o.status === ORDER_STATUS.CONFIRMED).map((order) => (
                       <OrderCard key={order.id} order={order} filter={filter} onClick={() => setDetailOrder(order)} onProcess={() => setProcessOrder(order)} onRefresh={handleRefresh} />
                     ))}
                   </div>
                 </div>
               )}
               {/* IN_PROGRESS group */}
-              {filteredOrders.some((o) => o.status === "IN_PROGRESS") && (
+              {filteredOrders.some((o) => o.status === ORDER_STATUS.IN_PROGRESS) && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">В работе ({filteredOrders.filter((o) => o.status === "IN_PROGRESS").length})</h3>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">В работе ({filteredOrders.filter((o) => o.status === ORDER_STATUS.IN_PROGRESS).length})</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {filteredOrders.filter((o) => o.status === "IN_PROGRESS").map((order) => (
+                    {filteredOrders.filter((o) => o.status === ORDER_STATUS.IN_PROGRESS).map((order) => (
                       <OrderCard key={order.id} order={order} filter={filter} onClick={() => setDetailOrder(order)} onProcess={() => setProcessOrder(order)} onRefresh={handleRefresh} />
                     ))}
                   </div>

@@ -19,6 +19,7 @@ const EXPENSE_CATEGORIES = [
   { value: "MATERIALS", label: "Материалы", color: EXPENSE_COLORS.MATERIALS },
   { value: "TRANSPORT", label: "Транспорт", color: EXPENSE_COLORS.TRANSPORT },
   { value: "RENT", label: "Аренда", color: EXPENSE_COLORS.RENT },
+  { value: "PROMO_COMMISSION", label: "Комиссия промокода", color: EXPENSE_COLORS.PROMO_COMMISSION },
   { value: "OTHER", label: "Прочее", color: EXPENSE_COLORS.OTHER },
 ] as const;
 

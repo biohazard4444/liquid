@@ -1,10 +1,12 @@
 import type { FastifyReply, FastifyRequest } from "fastify"
 import type { Prisma } from "@prisma/client"
 import { auditLog } from "../../../lib/audit.js"
+import { sendPushToUser, sendPushToRole } from "../../../lib/push.js"
 import { serializeOrderAdmin } from "../../../lib/serializers.js"
 import { computeServerPrice } from "../../../lib/pricing.js"
 import { generateDisplayId } from "../../../lib/utils.js"
 import { checkSlotAvailable } from "../../../lib/slots.js"
+import { MAX_DISPLAY_ID_RETRIES } from "../../../config/constants.js"
 import {
   listOrdersQuerySchema,
   orderIdParamsSchema,
@@ -305,6 +307,8 @@ export async function updateOrderStatusController(
 
     // Auto-create worker wage expenses when order is completed
     if (body.data.status === "COMPLETED" && existing.status !== "COMPLETED") {
+      request.log.info({ orderId: ord.id, status: body.data.status, from: existing.status, promoCommission: ord.promoCommission, promoCodeId: ord.promoCodeId, quotedPrice: ord.quotedPrice }, "COMPLETED transition — creating expenses")
+
       const payRecords = await tx.orderWorker.findMany({
         where: { orderId: params.data.id },
       })
@@ -328,6 +332,29 @@ export async function updateOrderStatusController(
           })
         }
       }
+
+      // Auto-create promo commission expense
+      const rawPromo = ord.promoCommission
+      const commission = Number(rawPromo?.toString() ?? 0)
+      request.log.info({ orderId: ord.id, rawPromo, commission }, "PROMO_COMMISSION check")
+      if (commission > 0) {
+        const promoCode = ord.promoCodeId
+          ? await tx.promoCode.findUnique({ where: { id: ord.promoCodeId }, select: { code: true } })
+          : null
+        await tx.expense.create({
+          data: {
+            category: "PROMO_COMMISSION",
+            amount: commission,
+            description: `Комиссия промокода${promoCode ? ` "${promoCode.code}"` : ""} за заказ #${ord.displayId}`,
+            date: new Date(),
+            orderId: ord.id,
+            recordedById: request.user!.sub,
+          },
+        })
+        request.log.info({ orderId: ord.id, commission }, "PROMO_COMMISSION expense CREATED")
+      } else {
+        request.log.warn({ orderId: ord.id, rawPromo, commission, promoCodeId: ord.promoCodeId }, "PROMO_COMMISSION SKIPPED — commission is 0 or less")
+      }
     }
 
     return ord
@@ -348,6 +375,30 @@ export async function updateOrderStatusController(
         : {}),
     },
   }, request.server.prisma)
+
+  // Fire-and-forget: notify assigned workers about status change
+  if (body.data.status) {
+    const statusLabels: Record<string, string> = {
+      CONFIRMED: "подтверждён", IN_PROGRESS: "в работе",
+      COMPLETED: "завершён", CANCELLED: "отменён", NEW: "переоткрыт",
+    };
+    const label = statusLabels[body.data.status] ?? body.data.status;
+    request.server.prisma.orderWorker.findMany({
+      where: { orderId: params.data.id },
+      include: { worker: { select: { userId: true } } },
+    }).then((ows) => {
+      for (const ow of ows) {
+        if (ow.worker.userId) {
+          sendPushToUser(request.server.prisma, ow.worker.userId, {
+            title: `Заказ #${order.displayId}`,
+            body: `Статус изменён: ${label}`,
+            url: "/worker",
+            tag: `status-${order.id}`,
+          }).catch(() => {});
+        }
+      }
+    }).catch(() => {});
+  }
 
   return reply.code(200).send(serializeOrderAdmin(order))
 }
@@ -429,7 +480,46 @@ export async function createAdminOrderController(
   const serverPrice =
     input.quotedPrice ?? computeServerPrice(Number(service.basePrice), input.areaValue, input.addons)
 
-  const MAX_DISPLAY_ID_RETRIES = 5
+  // ─── Promo code handling ───────────────────────────────────────────────
+  let promoCodeRecord: any = null
+  let promoDiscount = 0
+  let promoCommission = 0
+
+  if (input.promoCode) {
+    promoCodeRecord = await request.server.prisma.promoCode.findUnique({
+      where: { code: input.promoCode.toUpperCase() },
+    })
+
+    if (promoCodeRecord && promoCodeRecord.isActive) {
+      if (promoCodeRecord.expiresAt && promoCodeRecord.expiresAt < new Date()) {
+        promoCodeRecord = null
+      }
+      if (promoCodeRecord && promoCodeRecord.maxUses && promoCodeRecord.useCount >= promoCodeRecord.maxUses) {
+        promoCodeRecord = null
+      }
+    } else {
+      promoCodeRecord = null
+    }
+
+    if (promoCodeRecord) {
+      const orderTotal = serverPrice
+
+      if (promoCodeRecord.discountType === "percent") {
+        promoDiscount = Math.round(orderTotal * Number(promoCodeRecord.discountValue) / 100)
+      } else {
+        promoDiscount = Number(promoCodeRecord.discountValue)
+      }
+
+      const commissionBasis = orderTotal - promoDiscount
+      if (promoCodeRecord.commissionType === "percent") {
+        promoCommission = Math.round(commissionBasis * Number(promoCodeRecord.commissionValue) / 100)
+      } else {
+        promoCommission = Number(promoCodeRecord.commissionValue)
+      }
+      request.log.info({ code: input.promoCode, orderTotal, promoDiscount, commissionBasis, promoCommission, commissionType: promoCodeRecord.commissionType, commissionValue: promoCodeRecord.commissionValue }, "Admin order promo code calculated")
+    }
+  }
+
   let order: any
 
   for (let attempt = 0; attempt < MAX_DISPLAY_ID_RETRIES; attempt++) {
@@ -471,17 +561,37 @@ export async function createAdminOrderController(
             city: input.city,
             status: "CONFIRMED",
             callProcessStatus: "NEW",
-            quotedPrice: serverPrice,
+            quotedPrice: serverPrice - promoDiscount,
             currency: service.currency,
             source: "phone",
             addons: input.addons ?? undefined,
             comment: input.comment,
             managerNotes: input.managerNotes,
+            ...(promoCodeRecord ? { promoCode: { connect: { id: promoCodeRecord.id } } } : {}),
+            promoDiscount: promoDiscount > 0 ? promoDiscount : null,
+            promoCommission: promoCommission > 0 ? promoCommission : null,
           },
           include: ORDER_INCLUDE,
         })
+
+        // Atomically increment promo code usage inside the transaction
+        if (promoCodeRecord) {
+          const updated = await tx.promoCode.updateMany({
+            where: {
+              id: promoCodeRecord.id,
+              isActive: true,
+              ...(promoCodeRecord.maxUses ? { useCount: { lt: promoCodeRecord.maxUses } } : {}),
+            },
+            data: { useCount: { increment: 1 } },
+          })
+          if (updated.count === 0) {
+            throw new Error("PROMO_EXHAUSTED: Промокод уже использован")
+          }
+        }
+
         return created
       })
+      request.log.info({ orderId: order.id, displayId: order.displayId, promoCommission: order.promoCommission, promoCodeId: (order as any).promoCodeId, quotedPrice: order.quotedPrice }, "Admin order created")
       break
     } catch (err) {
       if (err instanceof Error && err.message.startsWith("SLOT_FULL:")) {
@@ -489,6 +599,13 @@ export async function createAdminOrderController(
           statusCode: 409,
           error: "Conflict",
           message: err.message.replace("SLOT_FULL: ", ""),
+        })
+      }
+      if (err instanceof Error && err.message.startsWith("PROMO_EXHAUSTED:")) {
+        return reply.code(409).send({
+          statusCode: 409,
+          error: "Conflict",
+          message: err.message.replace("PROMO_EXHAUSTED: ", ""),
         })
       }
       if (err instanceof Error && err.message.includes("Unique constraint")) {
@@ -706,6 +823,25 @@ export async function processOrderController(
     actorName: request.user?.fullName,
     changes,
   }, request.server.prisma)
+
+  // Fire-and-forget: notify assigned workers when order is ACCEPTED
+  if (result === "ACCEPTED" && assignedWorkers && assignedWorkers.length > 0) {
+    for (const w of assignedWorkers) {
+      request.server.prisma.worker.findUnique({
+        where: { id: w.workerId },
+        select: { userId: true, name: true },
+      }).then((workerRecord) => {
+        if (workerRecord?.userId) {
+          sendPushToUser(request.server.prisma, workerRecord.userId, {
+            title: "Новое назначение",
+            body: `Вы назначены на заказ #${order.displayId} — ${order.serviceTitle}`,
+            url: "/worker",
+            tag: `assign-${order.id}`,
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+  }
 
   return reply.code(200).send(serializeOrderAdmin(order))
 }
@@ -973,6 +1109,46 @@ export async function updateOrderFullController(
     }
   }
 
+  // Sync PROMO_COMMISSION expense for COMPLETED orders
+  if (existing.status === "COMPLETED") {
+    try {
+      const freshOrder = await request.server.prisma.order.findUnique({
+        where: { id: params.data.id },
+        select: { promoCommission: true, promoCodeId: true, displayId: true },
+      })
+      const commission = Number(freshOrder?.promoCommission?.toString() ?? 0)
+      const existingPromoExpense = await request.server.prisma.expense.findFirst({
+        where: { orderId: params.data.id, category: "PROMO_COMMISSION" },
+      })
+      if (commission > 0 && existingPromoExpense) {
+        if (Number(existingPromoExpense.amount.toString()) !== commission) {
+          await request.server.prisma.expense.update({
+            where: { id: existingPromoExpense.id },
+            data: { amount: commission },
+          })
+        }
+      } else if (commission > 0 && !existingPromoExpense) {
+        const promoCode = freshOrder?.promoCodeId
+          ? await request.server.prisma.promoCode.findUnique({ where: { id: freshOrder.promoCodeId }, select: { code: true } })
+          : null
+        await request.server.prisma.expense.create({
+          data: {
+            category: "PROMO_COMMISSION",
+            amount: commission,
+            description: `Комиссия промокода${promoCode ? ` "${promoCode.code}"` : ""} за заказ #${freshOrder?.displayId}`,
+            date: new Date(),
+            orderId: params.data.id,
+            recordedById: request.user!.sub,
+          },
+        })
+      } else if (commission === 0 && existingPromoExpense) {
+        await request.server.prisma.expense.delete({ where: { id: existingPromoExpense.id } })
+      }
+    } catch (err) {
+      request.log.warn({ err }, "Failed to sync promo commission expense")
+    }
+  }
+
   auditLog(request.log, {
     entity: "order",
     entityId: params.data.id,
@@ -1114,6 +1290,46 @@ export async function assignWorkersController(
     request.log.warn({ err }, "Failed to sync worker wage expenses")
   }
 
+  // Sync PROMO_COMMISSION expense for COMPLETED orders
+  try {
+    const currentOrder = await request.server.prisma.order.findUnique({
+      where: { id: params.data.id },
+      select: { status: true, promoCommission: true, promoCodeId: true, displayId: true },
+    })
+    if (currentOrder?.status === "COMPLETED") {
+      const commission = Number(currentOrder.promoCommission?.toString() ?? 0)
+      const existingPromoExpense = await request.server.prisma.expense.findFirst({
+        where: { orderId: params.data.id, category: "PROMO_COMMISSION" },
+      })
+      if (commission > 0 && existingPromoExpense) {
+        if (Number(existingPromoExpense.amount.toString()) !== commission) {
+          await request.server.prisma.expense.update({
+            where: { id: existingPromoExpense.id },
+            data: { amount: commission },
+          })
+        }
+      } else if (commission > 0 && !existingPromoExpense) {
+        const promoCode = currentOrder.promoCodeId
+          ? await request.server.prisma.promoCode.findUnique({ where: { id: currentOrder.promoCodeId }, select: { code: true } })
+          : null
+        await request.server.prisma.expense.create({
+          data: {
+            category: "PROMO_COMMISSION",
+            amount: commission,
+            description: `Комиссия промокода${promoCode ? ` "${promoCode.code}"` : ""} за заказ #${currentOrder.displayId}`,
+            date: new Date(),
+            orderId: params.data.id,
+            recordedById: request.user!.sub,
+          },
+        })
+      } else if (commission === 0 && existingPromoExpense) {
+        await request.server.prisma.expense.delete({ where: { id: existingPromoExpense.id } })
+      }
+    }
+  } catch (err) {
+    request.log.warn({ err }, "Failed to sync promo commission expense")
+  }
+
   const order = await request.server.prisma.order.findUnique({
     where: { id: params.data.id },
     include: ORDER_INCLUDE,
@@ -1137,6 +1353,23 @@ export async function assignWorkersController(
       workers: { before: null, after: body.data.workerIds },
     },
   }, request.server.prisma)
+
+  // Fire-and-forget: notify newly assigned workers
+  for (const workerId of body.data.workerIds) {
+    request.server.prisma.worker.findUnique({
+      where: { id: workerId },
+      select: { userId: true, name: true },
+    }).then((workerRecord) => {
+      if (workerRecord?.userId) {
+        sendPushToUser(request.server.prisma, workerRecord.userId, {
+          title: "Новое назначение",
+          body: `Вы назначены на заказ #${order.displayId} — ${order.serviceTitle}`,
+          url: "/worker",
+          tag: `assign-${order.id}`,
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+  }
 
   return reply.code(200).send(serializeOrderAdmin(order))
 }

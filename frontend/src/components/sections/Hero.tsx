@@ -18,7 +18,7 @@ export function Hero() {
       >
         <Image
           src="/4b777b2e-4bf0-4302-b05a-31484953512a.png"
-          alt=""
+          alt="Профессиональная уборка квартиры в Донецке"
           fill
           sizes="(max-width: 768px) 0%, 70vw"
           className="object-cover object-right-bottom"
@@ -33,7 +33,7 @@ export function Hero() {
       >
         <Image
           src="/4b777b2e-4bf0-4302-b05a-31484953512a.png"
-          alt=""
+          alt="Профессиональная уборка квартиры в Донецке"
           fill
           sizes="100vw"
           className="object-cover object-center"
@@ -56,15 +56,14 @@ export function Hero() {
                 transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
               >
                 <TextReveal>Профессиональная уборка</TextReveal>
-              </motion.h1>
-
-              <motion.h1
-                className="text-[1.5rem] font-medium leading-tight text-ink sm:text-[1.75rem] md:text-[3.5rem]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-              >
-                <TextReveal>в Донецке</TextReveal>
+                <motion.span
+                  className="block font-medium"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
+                >
+                  <TextReveal>в Донецке</TextReveal>
+                </motion.span>
               </motion.h1>
             </div>
 

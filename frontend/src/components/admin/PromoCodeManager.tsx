@@ -11,6 +11,8 @@ import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
 // BLOCK-50: Промокоды — CRUD интерфейс
 
+const COPIED_FEEDBACK_MS = 2000;
+
 const EMPTY_FORM: CreatePromoCodeInput = {
   code: "",
   description: "",
@@ -117,7 +119,7 @@ export function PromoCodeManager() {
     try {
       await navigator.clipboard.writeText(code);
       setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
+      setTimeout(() => setCopiedId(null), COPIED_FEEDBACK_MS);
     } catch {
       toast("Не удалось скопировать", "error");
     }

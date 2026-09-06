@@ -1,3 +1,5 @@
+import { STORAGE_KEYS } from "@/constants/storage-keys";
+
 export interface CustomerData {
   name: string;
   phone: string;
@@ -12,7 +14,7 @@ interface StoredCustomerData {
   savedAt: number;
 }
 
-const CUSTOMER_DATA_KEY = "liquid_customer_data";
+const CUSTOMER_DATA_KEY = STORAGE_KEYS.CUSTOMER_DATA;
 const TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 export function saveCustomerData(data: CustomerData): void {

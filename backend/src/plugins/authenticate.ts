@@ -3,6 +3,7 @@ import fastifyJwt from '@fastify/jwt';
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { UserRole } from '@prisma/client';
 import { config } from '../config/env.js';
+import { ACCESS_TOKEN_TTL_MINUTES } from '../config/constants.js';
 
 /**
  * Registers @fastify/jwt and attaches two security decorators:
@@ -21,7 +22,7 @@ export default fp(
       // Default sign options when routes call request.server.jwt.sign()
       // without explicit options. Access tokens always expire in 15 minutes.
       sign: {
-        expiresIn: '15m',
+        expiresIn: `${ACCESS_TOKEN_TTL_MINUTES}m`,
       },
 
       // Verify options: require the `sub` claim to be present so that

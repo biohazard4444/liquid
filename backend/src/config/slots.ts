@@ -1,14 +1,11 @@
-// Booking slot configuration — single source of truth for scheduling logic
+// Booking slot configuration — re-exports from shared + backend-only extras
+
+import { SLOT_CONFIG as SHARED_SLOT_CONFIG } from "../../../shared/slots.js";
 
 export const SLOT_CONFIG = {
-  workingHours: { start: 9, end: 19 },  // 09:00 — 19:00 exclusive (last slot starts at 18:00)
-  clientStepMinutes: 180,               // every 3 hours
-  adminStepMinutes: 60,                 // every 1 hour
-  bookingLimit: 5,                       // max bookings per slot
-  minLeadHours: 3,                      // minimum lead time before slot start
-  maxAdvanceDays: 7,                    // today + 7 days inclusive
+  ...SHARED_SLOT_CONFIG,
   timezone: process.env.SLOT_TIMEZONE || "Europe/Moscow",
-  allowedSteps: [60, 180] as const,     // allowed step values for API validation
+  allowedSteps: [60, 180] as const,
 };
 
 export type AllowedStep = (typeof SLOT_CONFIG.allowedSteps)[number];

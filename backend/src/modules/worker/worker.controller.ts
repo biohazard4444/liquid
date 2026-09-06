@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Prisma, OrderStatus } from "@prisma/client";
 import { auditLog } from "../../lib/audit.js";
+import { sendPushToRole } from "../../lib/push.js";
 import { parseAddons } from "../../lib/serializers.js";
 import { workerOrderIdParamsSchema, updateWorkerOrderStatusSchema } from "./worker.schema.js";
 
@@ -217,6 +218,15 @@ export async function updateWorkerOrderStatusController(
     },
     meta: { workerId: worker.id },
   }, request.server.prisma);
+
+  // Fire-and-forget: notify admin/managers when worker changes order status
+  const statusLabel = body.data.status === "IN_PROGRESS" ? "начал(а) уборку" : "завершил(а) уборку";
+  sendPushToRole(request.server.prisma, ["ADMIN", "MANAGER"], {
+    title: `Заказ #${updated.displayId}`,
+    body: `${request.user?.fullName} ${statusLabel}`,
+    url: "/admin",
+    tag: `worker-status-${updated.id}`,
+  }).catch(() => {});
 
   return reply.code(200).send(serializeOrder(updated, worker.id));
 }

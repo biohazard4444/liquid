@@ -13,7 +13,8 @@ import { api } from "@/lib/api/client";
 import type { Order } from "@/lib/types/order";
 import { formatPrice, sourceLabels, formatDate } from "@/lib/utils";
 import { serviceNames } from "@/constants/calculator-data";
-import { ACCENT_COLOR, CHART_PALETTE, SERVICE_COLORS, PT_COLORS, EXPENSE_COLORS, CHART_GREEN, CHART_RED, CHART_YELLOW, CHART_GRAY } from "@/constants/colors";
+import { ACCENT_COLOR, CHART_PALETTE, SERVICE_COLORS, PT_COLORS, EXPENSE_COLORS, CHART_GREEN, CHART_RED, CHART_YELLOW, CHART_GRAY, CHART_BORDER } from "@/constants/colors";
+import { ORDER_STATUS } from "@/constants/statuses";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
 
@@ -190,7 +191,7 @@ export function AnalyticsDashboard() {
 
   const stats = useMemo(() => {
     const total = filteredOrders.length;
-    const completed = filteredOrders.filter((o) => o.status === "COMPLETED");
+    const completed = filteredOrders.filter((o) => o.status === ORDER_STATUS.COMPLETED);
     const revenue = completed.reduce((sum, o) => sum + parsePrice(o.quotedPrice), 0);
     const conversion = total > 0 ? Math.round((completed.length / total) * 100) : 0;
     const averageCheck = completed.length > 0 ? Math.round(revenue / completed.length) : 0;
@@ -200,7 +201,7 @@ export function AnalyticsDashboard() {
   // ─── Cancelled stats ─────────────────────────────────────────────────────
 
   const cancelledStats = useMemo(() => {
-    const cancelled = filteredOrders.filter((o) => o.status === "CANCELLED");
+    const cancelled = filteredOrders.filter((o) => o.status === ORDER_STATUS.CANCELLED);
     const cancelledPercent = filteredOrders.length > 0 ? Math.round((cancelled.length / filteredOrders.length) * 100) : 0;
     const reasonCounts: Record<string, number> = {};
     cancelled.forEach((o) => {
@@ -437,7 +438,7 @@ export function AnalyticsDashboard() {
   const topWorkersStats = useMemo(() => {
     const workerCounts: Record<string, { name: string; count: number }> = {};
     filteredOrders.forEach((o) => {
-      if (o.status === "COMPLETED" && o.workers) {
+      if (o.status === ORDER_STATUS.COMPLETED && o.workers) {
         o.workers.forEach((w) => {
           if (!workerCounts[w.id]) workerCounts[w.id] = { name: w.name, count: 0 };
           workerCounts[w.id].count++;
@@ -456,7 +457,7 @@ export function AnalyticsDashboard() {
       const key = (o.source || "").toUpperCase() || "UNKNOWN";
       if (!sources[key]) sources[key] = { count: 0, revenue: 0 };
       sources[key].count++;
-      if (o.status === "COMPLETED") sources[key].revenue += parsePrice(o.quotedPrice);
+      if (o.status === ORDER_STATUS.COMPLETED) sources[key].revenue += parsePrice(o.quotedPrice);
     });
     return sources;
   }, [filteredOrders]);
@@ -472,7 +473,7 @@ export function AnalyticsDashboard() {
     const dayNames = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
     // Only count completed orders
-    const completed = filteredOrders.filter((o) => o.status === "COMPLETED");
+    const completed = filteredOrders.filter((o) => o.status === ORDER_STATUS.COMPLETED);
 
     if (period === "day") {
       // Aggregate by hour within the selected day
@@ -1321,13 +1322,14 @@ export function AnalyticsDashboard() {
                           type: "pie",
                           radius: ["40%", "70%"],
                           avoidLabelOverlap: false,
-                          itemStyle: { borderRadius: 8, borderColor: "#fff", borderWidth: 2 },
+                          itemStyle: { borderRadius: 8, borderColor: CHART_BORDER, borderWidth: 2 },
                           label: { show: true, formatter: "{b}\n{d}%" },
                           data: finance.expenses.byCategory.map((c) => ({
                             name: c.category === "WORKER_WAGE" ? "Оплата труда"
                               : c.category === "MATERIALS" ? "Материалы"
                               : c.category === "TRANSPORT" ? "Транспорт"
                               : c.category === "RENT" ? "Аренда"
+                              : c.category === "PROMO_COMMISSION" ? "Комиссия промокода"
                               : "Прочее",
                             value: Number(c.total),
                             itemStyle: {

@@ -4,11 +4,14 @@ import { useState, useEffect, useCallback } from "react";
 import { Clock } from "lucide-react";
 import { getSlotAvailability } from "@/lib/api/services";
 import type { SlotInfo } from "@/lib/types/slot";
+import { SLOT_CONFIG } from "../../../../shared/slots";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
-const CLIENT_STEP = 180 as const;
-const MAX_ADVANCE_DAYS = 7;
+const CLIENT_STEP = SLOT_CONFIG.clientStepMinutes;
+const MAX_ADVANCE_DAYS = SLOT_CONFIG.maxAdvanceDays;
+const MIN_LEAD_HOURS = SLOT_CONFIG.minLeadHours;
+const LAST_SLOT_HOUR = SLOT_CONFIG.workingHours.end - 1;
 
 const MONTHS_SHORT = [
   "янв", "фев", "мар", "апр", "май", "июн",
@@ -49,10 +52,9 @@ export function ClientSlotPicker({
 }: ClientSlotPickerProps) {
   const today = startOfDay(new Date());
 
-  // Check if today has any available slots (need 3h lead time before last slot)
+  // Check if today has any available slots (need lead time before last slot)
   const now = new Date();
-  const lastSlotHour = 18;
-  const todayHasSlots = (now.getHours() + 3) <= lastSlotHour;
+  const todayHasSlots = (now.getHours() + MIN_LEAD_HOURS) <= LAST_SLOT_HOUR;
 
   // Parse current value
   const parseValue = useCallback((val: string) => {

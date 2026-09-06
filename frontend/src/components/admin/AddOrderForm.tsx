@@ -71,6 +71,7 @@ export function AddOrderForm({ onClose, onCreated }: { onClose: () => void; onCr
   const [comment, setComment] = useState("");
   const [quotedPrice, setQuotedPrice] = useState("");
   const [managerNotes, setManagerNotes] = useState("");
+  const [promoCode, setPromoCode] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -188,6 +189,7 @@ export function AddOrderForm({ onClose, onCreated }: { onClose: () => void; onCr
         comment: comment || undefined,
         quotedPrice: quotedPrice ? Number(quotedPrice) : (calculatedPrice > 0 ? calculatedPrice : undefined),
         managerNotes: managerNotes || undefined,
+        promoCode: promoCode || undefined,
       };
       await createAdminOrder(input);
       toast("Заявка создана", "success");
@@ -388,6 +390,12 @@ export function AddOrderForm({ onClose, onCreated }: { onClose: () => void; onCr
                   }}
                   className={fieldEdit + " w-28"} placeholder="0" />
                 <span className="text-sm text-gray-500">₽</span>
+              </div>
+              <div className="flex items-center gap-3 mt-2">
+                <span className="text-xs text-gray-400 w-20 shrink-0">Промокод</span>
+                <input type="text" value={promoCode}
+                  onChange={(e) => { setPromoCode(e.target.value); markDirty(); }}
+                  className={fieldEdit + " w-28 uppercase"} placeholder="Код" />
               </div>
             </Section>
 

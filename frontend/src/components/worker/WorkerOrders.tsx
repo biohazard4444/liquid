@@ -7,6 +7,7 @@ import { getWorkerOrders } from "@/lib/api/services";
 import { clearAuthSession } from "@/lib/admin/auth";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { additionalServiceNames } from "@/constants/calculator-data";
+import { ORDER_STATUS } from "@/constants/statuses";
 import type { Order } from "@/lib/types/order";
 
 type TabFilter = "current" | "completed";
@@ -42,9 +43,9 @@ export function WorkerOrders() {
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
       if (activeTab === "current") {
-        return o.status === "CONFIRMED" || o.status === "IN_PROGRESS";
+        return o.status === ORDER_STATUS.CONFIRMED || o.status === ORDER_STATUS.IN_PROGRESS;
       }
-      return o.status === "COMPLETED";
+      return o.status === ORDER_STATUS.COMPLETED;
     });
   }, [orders, activeTab]);
 

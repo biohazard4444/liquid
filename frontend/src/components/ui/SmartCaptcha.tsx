@@ -10,8 +10,8 @@ declare global {
   }
 }
 
-const SITEKEY = "ysc1_SQpL2XiA2EG4Ef0YhNjl4YkIq6d31r4r6Ryhzg5tc06dac04";
-const SCRIPT_URL = "https://smartcaptcha.yandexcloud.net/captcha.js";
+const SITEKEY = process.env.NEXT_PUBLIC_CAPTCHA_SITEKEY ?? "";
+const SCRIPT_URL = process.env.NEXT_PUBLIC_CAPTCHA_SCRIPT_URL ?? "https://smartcaptcha.yandexcloud.net/captcha.js";
 
 interface SmartCaptchaProps {
   onToken: (token: string | null) => void;

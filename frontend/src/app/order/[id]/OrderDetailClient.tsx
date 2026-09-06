@@ -21,19 +21,20 @@ import { formatPrice, formatDate } from "@/lib/utils";
 import { PHONE_RAW, PHONE_DISPLAY, CHANNEL_URL, SUPPORT_URL } from "@/constants/contacts";
 import { ORDER_REFRESH_INTERVAL_MS } from "@/constants/ui";
 import { ACCENT_COLOR, STATUS_NEW, STATUS_CONFIRMED, STATUS_IN_PROGRESS, STATUS_FINISHED } from "@/constants/colors";
+import { ORDER_STATUS } from "@/constants/statuses";
 
 // ─── Progress Bar Config ────────────────────────────────────────────────────
 
 const progressSteps = [
-  { key: "NEW",         label: "Создана",   hex: STATUS_NEW, description: "Спасибо, заявка получена. Менеджер скоро свяжется с вами, чтобы уточнить детали." },
-  { key: "CONFIRMED",   label: "Принята",   hex: STATUS_CONFIRMED, description: "Все подтверждено. Мы уже назначили исполнителей и готовимся к выезду." },
-  { key: "IN_PROGRESS", label: "Уборка",    hex: STATUS_IN_PROGRESS, description: "Работа в процессе. Скоро все будет чисто и аккуратно." },
+  { key: ORDER_STATUS.NEW,         label: "Создана",   hex: STATUS_NEW, description: "Спасибо, заявка получена. Менеджер скоро свяжется с вами, чтобы уточнить детали." },
+  { key: ORDER_STATUS.CONFIRMED,   label: "Принята",   hex: STATUS_CONFIRMED, description: "Все подтверждено. Мы уже назначили исполнителей и готовимся к выезду." },
+  { key: ORDER_STATUS.IN_PROGRESS, label: "Уборка",    hex: STATUS_IN_PROGRESS, description: "Работа в процессе. Скоро все будет чисто и аккуратно." },
   { key: "FINISHED",    label: "Завершена",  hex: STATUS_FINISHED, description: "Спасибо за заказ! Будем рады снова помочь вам с уборкой." },
 ];
 
 function getStepIndex(status: string): number {
   // Backend sends COMPLETED, but UI uses FINISHED
-  const normalized = status === "COMPLETED" ? "FINISHED" : status;
+  const normalized = status === ORDER_STATUS.COMPLETED ? "FINISHED" : status;
   const idx = progressSteps.findIndex((s) => s.key === normalized);
   return idx >= 0 ? idx : 0;
 }
@@ -41,7 +42,7 @@ function getStepIndex(status: string): number {
 // ─── Progress Bar ──────────────────────────────────────────────────────────
 
 function ProgressBar({ status }: { status: string }) {
-  if (status === "CANCELLED") {
+  if (status === ORDER_STATUS.CANCELLED) {
     return (
       <div className="rounded-2xl p-6 text-center">
         <XCircle className="mx-auto h-12 w-12 text-red-400" />
@@ -334,7 +335,7 @@ export default function OrderDetailClient() {
 
   // Auto-refresh every 10 seconds
   useEffect(() => {
-    if (!order || order.status === "COMPLETED" || order.status === "CANCELLED") return;
+    if (!order || order.status === ORDER_STATUS.COMPLETED || order.status === ORDER_STATUS.CANCELLED) return;
     const interval = setInterval(loadOrder, ORDER_REFRESH_INTERVAL_MS);
     return () => clearInterval(interval);
   }, [order, loadOrder]);
@@ -367,11 +368,11 @@ export default function OrderDetailClient() {
                   Заявка №{shortId}
                 </h1>
 
-                <ProgressBar status={order?.status || "NEW"} />
+                <ProgressBar status={order?.status || ORDER_STATUS.NEW} />
               </div>
 
               {/* Rating Block — shown when order is completed and not yet rated */}
-              {order && order.status === "COMPLETED" && order.reviewRating == null && (
+              {order && order.status === ORDER_STATUS.COMPLETED && order.reviewRating == null && (
                 <RatingBlock
                   orderId={order.id}
                   onRated={(rating, comment) => {

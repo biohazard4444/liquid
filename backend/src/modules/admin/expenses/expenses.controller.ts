@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { auditLog } from "../../../lib/audit.js";
+import { CHART_DATA_LIMIT } from "../../../config/constants.js";
 import {
   createExpenseSchema,
   updateExpenseSchema,
@@ -229,12 +230,12 @@ export async function financeSummaryController(request: FastifyRequest, reply: F
       request.server.prisma.order.findMany({
         where: orderWhere,
         select: { quotedPrice: true, createdAt: true },
-        take: 1000,
+        take: CHART_DATA_LIMIT,
       }),
       request.server.prisma.expense.findMany({
         where: expenseWhere,
         select: { amount: true, date: true },
-        take: 1000,
+        take: CHART_DATA_LIMIT,
       }),
     ]);
 

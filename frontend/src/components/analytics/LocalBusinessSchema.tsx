@@ -1,14 +1,20 @@
+import { PHONE_RAW, EMAIL, CHANNEL_URL, SUPPORT_URL } from "../../constants/contacts";
+import { MIN_ORDER_PRICE } from "@shared/pricing";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://liquid-clean.ru";
+
 export function LocalBusinessSchema() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: "LIQUID",
     description: "Профессиональная уборка квартир, домов и офисов в Донецке",
-    url: "https://liquid-clean.ru",
-    logo: "https://liquid-clean.ru/og-image.png",
-    image: "https://liquid-clean.ru/og-image.png",
-    telephone: "+79490892272",
-    email: "liquid.don@mail.ru",
+    url: SITE_URL,
+    logo: `${SITE_URL}/og-image.png`,
+    image: `${SITE_URL}/og-image.png`,
+    telephone: PHONE_RAW,
+    email: EMAIL,
+    sameAs: [CHANNEL_URL, SUPPORT_URL],
     address: {
       "@type": "PostalAddress",
       addressLocality: "Донецк",
@@ -25,7 +31,7 @@ export function LocalBusinessSchema() {
       opens: "08:00",
       closes: "20:00",
     },
-    priceRange: "7500₽ — 50000₽",
+    priceRange: `${MIN_ORDER_PRICE}₽ — 50000₽`,
     areaServed: {
       "@type": "City",
       name: "Донецк",
