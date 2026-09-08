@@ -11,8 +11,8 @@
 
 Liquid — клининг-сервис (уборка квартир, домов, офисов). Публичный сайт + админ-панель.
 
-**Репо:** https://github.com/dragonsk1ll/liquid
-**Автор:** dragonsk1ll + друг
+**Репо:** https://github.com/biohazard4444/liquid
+**Автор:** biohazard4444 + друг
 
 ---
 
@@ -289,11 +289,37 @@ liquid-v0.9/
 
 ### Удалены
 Папка `backend/src/services/` пуста. Telegram-боты были удалены из кодовой базы.
-Упоминания в `.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`, `TELEGRAM_CLIENT_BOT_TOKEN`) остались, но код ботов отсутствует.
+Переменные `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`, `TELEGRAM_CLIENT_BOT_TOKEN` удалены из `.env`-файлов.
 
 ---
 
-## 12. Как запустить
+## 12. Сервер
+
+- **IP:** `158.255.4.134`
+- **Пользователь:** `root`
+- **SSH-ключ:** `C:\Users\david\.ssh\yc_key`
+- **Подключение:** `ssh -i yc_key root@158.255.4.134`
+- **Хостинг:** HostKey
+- **Домен:** `liquid-clean.ru` (DNS → 158.255.4.134)
+- **Проект на сервере:** `/opt/liquid/`
+- **ОС:** Ubuntu, OpenSSH 9.6p1
+
+### Запуск на сервере
+
+```bash
+ssh -i C:\Users\david\.ssh\yc_key root@158.255.4.134
+
+# Проверка статуса
+cd /opt/liquid && bash start-liquid.sh
+
+# Или вручную:
+cd /opt/liquid/backend && node --import tsx src/server.ts &
+cd /opt/liquid/frontend && npx next start &
+```
+
+---
+
+## 13. Как запустить (локально)
 
 ```bash
 # Backend
@@ -305,7 +331,7 @@ cd frontend && npm install && npm run dev
 
 ---
 
-## 13. Важные замечания
+## 14. Важные замечания
 
 - Бэкенд использует SQLite в dev, PostgreSQL в prod
 - Auth: JWT с rolldown (ADMIN, MANAGER, WORKER). Менеджер не может управлять услугами
@@ -313,7 +339,7 @@ cd frontend && npm install && npm run dev
 
 ---
 
-## 14. Текущее состояние (актуально на июль 2026)
+## 15. Текущее состояние (актуально на июль 2026)
 
 ### Готово (100%)
 - Backend API: health, services CRUD, orders CRUD, auth, admin orders, admin services, admin cold-calls, admin analytics, admin audit, admin users, admin workers
@@ -338,7 +364,7 @@ cd frontend && npm install && npm run dev
 
 ---
 
-## 15. Правила协作
+## 16. Правила协作
 
 1. **Перед началом работы** делай `git pull`
 2. **После каждого изменения** делай `git commit` + `git push`
@@ -349,7 +375,7 @@ cd frontend && npm install && npm run dev
 
 ---
 
-## 16. Ключевые файлы
+## 17. Ключевые файлы
 
 | Файл | Зачем |
 |------|-------|

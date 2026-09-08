@@ -1,6 +1,8 @@
 import { ADDON_PRICES, MIN_ORDER_PRICE } from "../../../shared/pricing.js";
 import { PRICE_ROUNDING_BASE, PRICE_PSYCHOLOGICAL_OFFSET } from "../config/constants.js";
 
+export { ADDON_PRICES, MIN_ORDER_PRICE };
+
 export function computeServerPrice(
   serviceBasePrice: number,
   areaValue: number | null | undefined,

@@ -10,13 +10,21 @@ description: Use when working on the Liquid backend — Fastify server, Prisma O
 - **Framework:** Fastify 5
 - **ORM:** Prisma 6
 - **Database (dev):** SQLite (`file:./dev.db`)
-- **Database (prod):** PostgreSQL
+- **Database (prod):** SQLite (на сервере `/opt/liquid/backend/prisma/dev.db`)
 - **Auth:** JWT (`@fastify/jwt`) + bcryptjs
 - **Validation:** Zod
 - **API Docs:** Swagger + Swagger UI
 - **Testing:** Vitest
 - **Dev Server:** tsx (watch mode)
 - **Module System:** ESM (`"type": "module"`)
+
+## Server Connection
+
+```bash
+ssh -i C:\Users\david\.ssh\yc_key root@158.255.4.134
+```
+
+Backend на сервере: `cd /opt/liquid/backend && node --import tsx src/server.ts` (порт 4000)
 
 ## Project Structure
 
@@ -113,10 +121,6 @@ PORT=4000
 DATABASE_URL="file:./dev.db"
 JWT_SECRET=development-secret-key-at-least-32-chars
 CORS_ORIGIN=http://localhost:3000
-TELEGRAM_BOT_TOKEN=           # optional
-TELEGRAM_CLIENT_BOT_TOKEN=    # optional
-TELEGRAM_CHANNEL_ID=          # optional
-TELEGRAM_PROXY=               # optional
 ADMIN_INITIAL_EMAIL=admin@liquid.local
 ADMIN_INITIAL_PASSWORD=ChangeMe123!
 ADMIN_INITIAL_NAME=Liquid Admin
@@ -141,23 +145,6 @@ npm run test:watch # watch mode
 ```
 
 Config: `vitest.config.ts` — node environment, globals enabled, 15s timeout.
-
-## Telegram Bots
-
-### Admin Bot (`telegram-bot.ts`)
-- Order management: view, change status
-- Cold calls: view, change status
-- Statistics: orders, revenue, conversion
-- Excel export
-- New order notifications with inline buttons
-- Token: `TELEGRAM_BOT_TOKEN`
-
-### Client Bot (`telegram-client-bot.ts`)
-- Step-by-step order via Telegram
-- Select service → area → name → phone → address → time → confirm
-- Token: `TELEGRAM_CLIENT_BOT_TOKEN`
-
-Both bots auto-start on server start. If token not set — bot is skipped (non-fatal).
 
 ## Important Notes
 

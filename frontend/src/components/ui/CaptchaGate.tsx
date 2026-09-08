@@ -10,6 +10,11 @@ export function CaptchaGate({ children }: { children: React.ReactNode }) {
   const [verified, setVerified] = useState<boolean | null>(null);
 
   useEffect(() => {
+    // Skip captcha when no sitekey is configured
+    if (!process.env.NEXT_PUBLIC_CAPTCHA_SITEKEY) {
+      setVerified(true);
+      return;
+    }
     // Skip captcha on localhost for dev convenience
     if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
       setVerified(true);

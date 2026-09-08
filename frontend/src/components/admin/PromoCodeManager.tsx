@@ -7,7 +7,7 @@ import {
   type PromoCode, type CreatePromoCodeInput,
 } from "@/lib/api/admin-promocodes";
 import { useToast } from "@/components/ui/Toast";
-import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 // BLOCK-50: Промокоды — CRUD интерфейс
 

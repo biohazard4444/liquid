@@ -2,6 +2,13 @@ import paramiko
 import sys
 import time
 
+# ─── Configuration ────────────────────────────────────────────────────────────
+SERVER_IP = "158.255.4.134"
+SERVER_USER = "root"
+SSH_KEY_PATH = "C:\\Users\\david\\.ssh\\yc_key"
+DOMAIN = "liquid-clean.ru"
+
+# ─── Helpers ──────────────────────────────────────────────────────────────────
 def run(ssh, cmd, label=""):
     if label:
         print(f"\n>>> {label}")
@@ -24,8 +31,8 @@ ssh = paramiko.SSHClient()
 ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
 try:
-    print("\nПодключение к серверу...")
-    ssh.connect('158.160.194.92', username='liquid', key_filename='C:\\Users\\david\\.ssh\\yc_key', timeout=15)
+    print(f"\nПодключение к серверу ({SERVER_IP})...")
+    ssh.connect(SERVER_IP, username=SERVER_USER, key_filename=SSH_KEY_PATH, timeout=15)
     print("Подключено!\n")
 except Exception as e:
     print(f"Ошибка подключения: {e}")
@@ -64,9 +71,11 @@ run(ssh, "sudo chown -R liquid:liquid /opt/liquid", "[7/8] Права досту
 # Step 8: Configure .env files
 print("\n>>> [8/8] Настройка .env файлов...")
 
-# Generate JWT secret
+# Generate JWT secret and admin password
 stdin, stdout, stderr = ssh.exec_command("openssl rand -base64 48")
 jwt_secret = stdout.read().decode().strip()
+stdin, stdout, stderr = ssh.exec_command("openssl rand -base64 24")
+admin_password = stdout.read().decode().strip()
 
 # Backend .env
 backend_env = f"""NODE_ENV=production
@@ -74,9 +83,9 @@ HOST=0.0.0.0
 PORT=4000
 DATABASE_URL="file:./dev.db"
 JWT_SECRET={jwt_secret}
-CORS_ORIGIN=https://liquid-clean.ru,https://www.liquid-clean.ru
-ADMIN_INITIAL_EMAIL=admin@liquid-clean.ru
-ADMIN_INITIAL_PASSWORD=Liquid2026!
+CORS_ORIGIN=https://{DOMAIN},https://www.{DOMAIN}
+ADMIN_INITIAL_EMAIL=admin@{DOMAIN}
+ADMIN_INITIAL_PASSWORD={admin_password}
 ADMIN_INITIAL_NAME=Liquid Admin
 SLOT_TIMEZONE=Europe/Moscow"""
 
@@ -86,7 +95,7 @@ with sftp.open('/opt/liquid/backend/.env', 'w') as f:
 print("Backend .env создан")
 
 # Frontend .env
-frontend_env = """NEXT_PUBLIC_API_URL=/api/v1
+frontend_env = f"""NEXT_PUBLIC_API_URL=/api/v1
 NEXT_PUBLIC_USE_MOCKS=false
 NEXT_PUBLIC_PHONE_RAW=+79494143275
 NEXT_PUBLIC_PHONE_DISPLAY=+7 (949) 414-32-75
@@ -115,8 +124,11 @@ run(ssh, "curl -s http://localhost:4000/api/v1/health || echo 'Backend not ready
 print("\n=========================================")
 print("  Деплой завершён!")
 print("=========================================")
-print("\nДальнейшие шаги:")
-print("1. Настройте DNS: A-записи liquid-clean.ru → 158.160.194.92")
-print("2. Получите SSL: sudo certbot --nginx -d liquid-clean.ru -d www.liquid-clean.ru")
+print(f"\nДальнейшие шаги:")
+print(f"1. Настройте DNS: A-записи {DOMAIN} → {SERVER_IP}")
+print(f"2. Получите SSL: sudo certbot --nginx -d {DOMAIN} -d www.{DOMAIN}")
+print(f"\nДанные для входа:")
+print(f"  Email: admin@{DOMAIN}")
+print(f"  Пароль: {admin_password}")
 
 ssh.close()

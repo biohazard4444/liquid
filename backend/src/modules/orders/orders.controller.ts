@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { createPublicOrderSchema, publicOrderIdSchema, rateOrderSchema } from "./orders.schema.js";
 import { serializeOrderPublic, parseAddons } from "../../lib/serializers.js";
-import { computeServerPrice } from "../../lib/pricing.js";
+import { computeServerPrice, ADDON_PRICES } from "../../lib/pricing.js";
 import { MAX_DISPLAY_ID_RETRIES } from "../../config/constants.js";
 import { generateDisplayId } from "../../lib/utils.js";
 import { checkSlotAvailable, validateDateRange, validateLeadTime } from "../../lib/slots.js";
@@ -86,7 +86,6 @@ export async function createPublicOrderController(
       let orderTotal = basePrice * area;
 
       if (input.addons && input.addons.length > 0) {
-        const { ADDON_PRICES } = await import("../../../../shared/pricing.js");
         for (const addon of input.addons) {
           const unitPrice = ADDON_PRICES[addon.slug] || 0;
           orderTotal += unitPrice * addon.qty;

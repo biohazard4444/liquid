@@ -76,7 +76,7 @@ if [ ! -d "$PROJECT_DIR" ]; then
     echo "  !!! ВНИМАНИЕ: Скопируйте проект в $PROJECT_DIR"
     echo "  Или отредактируйте этот скрипт для git clone"
     echo ""
-    # git clone https://github.com/dragonsk1ll/liquid.git "$PROJECT_DIR"
+    # git clone https://github.com/biohazard4444/liquid.git "$PROJECT_DIR"
 fi
 
 # ─── 7. Настройка Nginx ────────────────────────────────────────────────────

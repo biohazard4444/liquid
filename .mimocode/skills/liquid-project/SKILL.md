@@ -9,7 +9,7 @@ description: Use when working on the Liquid cleaning service project — any tas
 
 Liquid is a cleaning service (apartments, houses, offices) web application: public website + admin panel.
 
-- **Repo:** https://github.com/dragonsk1ll/liquid
+- **Repo:** https://github.com/biohazard4444/liquid
 - **Version:** 0.9 (July 2026)
 - **Status:** Basic functionality ready. Awaiting testing and YuKassa integration.
 
@@ -17,7 +17,19 @@ Liquid is a cleaning service (apartments, houses, offices) web application: publ
 
 - **Frontend:** Next.js 15, React 19, Tailwind CSS 3, Framer Motion, Lucide icons
 - **Backend:** Fastify, Prisma ORM, SQLite (dev), JWT auth, Zod, Swagger
-- **Deploy:** Docker Compose
+- **Deploy:** Direct process (no Docker)
+
+## Server
+
+| Параметр | Значение |
+|----------|----------|
+| IP | `158.255.4.134` |
+| Пользователь | `root` |
+| SSH-ключ | `C:\Users\david\.ssh\yc_key` |
+| Подключение | `ssh -i C:\Users\david\.ssh\yc_key root@158.255.4.134` |
+| Хостинг | HostKey |
+| Домен | `liquid-clean.ru` |
+| Проект на сервере | `/opt/liquid/` |
 
 ## Project Structure
 

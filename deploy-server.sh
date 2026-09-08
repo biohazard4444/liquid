@@ -2,6 +2,9 @@
 # ─── Liquid v0.9 — Deploy Script ─────────────────────────────────────────────
 set -e
 
+# ─── Configuration ────────────────────────────────────────────────────────────
+DOMAIN="liquid-clean.ru"
+
 echo "========================================="
 echo "  Liquid v0.9 — Установка и деплой"
 echo "========================================="
@@ -80,15 +83,16 @@ echo "[8/8] Настройка окружения..."
 
 # Backend .env
 JWT_SECRET=$(openssl rand -base64 48)
+ADMIN_PASSWORD=$(openssl rand -base64 24)
 cat > /opt/liquid/backend/.env << EOF
 NODE_ENV=production
 HOST=0.0.0.0
 PORT=4000
 DATABASE_URL="file:./dev.db"
 JWT_SECRET=$JWT_SECRET
-CORS_ORIGIN=https://liquid-clean.ru,https://www.liquid-clean.ru
-ADMIN_INITIAL_EMAIL=admin@liquid-clean.ru
-ADMIN_INITIAL_PASSWORD=Liquid2026!
+CORS_ORIGIN=https://${DOMAIN},https://www.${DOMAIN}
+ADMIN_INITIAL_EMAIL=admin@${DOMAIN}
+ADMIN_INITIAL_PASSWORD=${ADMIN_PASSWORD}
 ADMIN_INITIAL_NAME=Liquid Admin
 SLOT_TIMEZONE=Europe/Moscow
 EOF
@@ -113,7 +117,11 @@ echo "  Установка завершена!"
 echo "========================================="
 echo ""
 echo "Следующие шаги:"
-echo "1. Настройте DNS: A-записи liquid-clean.ru → 158.160.194.92"
-echo "2. Получите SSL: sudo certbot --nginx -d liquid-clean.ru -d www.liquid-clean.ru"
+echo "1. Настройте DNS: A-записи ${DOMAIN} → $(curl -s ifconfig.me 2>/dev/null || echo '<your-server-ip>')"
+echo "2. Получите SSL: sudo certbot --nginx -d ${DOMAIN} -d www.${DOMAIN}"
 echo "3. Соберите и запустите: cd /opt/liquid && docker compose build && docker compose up -d"
+echo ""
+echo "Данные для входа:"
+echo "  Email: admin@${DOMAIN}"
+echo "  Пароль: ${ADMIN_PASSWORD}"
 echo ""

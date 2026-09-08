@@ -9,7 +9,7 @@ set -e
 APP_DIR="/opt/liquid"
 DOMAIN="liquid-clean.ru"
 ADMIN_EMAIL="liquid.don@mail.ru"
-ADMIN_PASS="OxHtacYjUYf6lXumbSb3yBuA"
+ADMIN_PASS=$(openssl rand -base64 24)
 
 echo "========================================="
 echo "  LIQUID v1.0 — Деплой"

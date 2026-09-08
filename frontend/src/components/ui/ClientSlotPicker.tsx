@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Clock } from "lucide-react";
 import { getSlotAvailability } from "@/lib/api/services";
 import type { SlotInfo } from "@/lib/types/slot";
-import { SLOT_CONFIG } from "../../../../shared/slots";
+import { SLOT_CONFIG } from "@shared/slots";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
