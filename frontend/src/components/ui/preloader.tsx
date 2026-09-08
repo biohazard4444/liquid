@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useAssetLoading } from "@/lib/hooks/use-asset-loading";
 import { ACCENT_COLOR, BG_PRELOADER } from "@/constants/colors";
 
-const PRELOADER_FILL_DELAY_MS = 80;
-const PRELOADER_FADE_DELAY_MS = 350;
+const PRELOADER_FILL_DELAY_MS = 30;
+const PRELOADER_FADE_DELAY_MS = 150;
 
 type Phase = "fill" | "fade";
 

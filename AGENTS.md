@@ -295,14 +295,15 @@ liquid-v0.9/
 
 ## 12. Сервер
 
-- **IP:** `158.255.4.134`
+- **IP:** `77.91.93.71`
 - **Пользователь:** `root`
-- **SSH-ключ:** `C:\Users\david\.ssh\yc_key`
-- **Подключение:** `ssh -i yc_key root@158.255.4.134`
+- **SSH-ключ:** `C:\Users\david\.ssh\LIQUID\liquid_deploy`
+- **Публичный ключ (для HostKey):** `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPSP6EBr6mIdNE93zpr7Z6+4hLWYuSgQq1KdHU2DLyLW liquid-deploy`
+- **Подключение:** `ssh -i C:\Users\david\.ssh\LIQUID\liquid_deploy root@77.91.93.71`
 - **Хостинг:** HostKey
-- **Домен:** `liquid-clean.ru` (DNS → 158.255.4.134)
+- **Домен:** `liquid-clean.ru` (DNS → 77.91.93.71)
 - **Проект на сервере:** `/opt/liquid/`
-- **ОС:** Ubuntu, OpenSSH 9.6p1
+- **ОС:** Ubuntu 24.04 LTS, OpenSSH 9.6p1
 
 ### Запуск на сервере
 

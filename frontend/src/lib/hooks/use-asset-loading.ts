@@ -12,7 +12,7 @@ interface LoadingState {
  * No dependency on real asset loading (avoids jerky jumps).
  * Fires ready=true when the timer completes.
  */
-const DURATION_MS = 1600;
+const DURATION_MS = 300;
 
 export function useAssetLoading(): LoadingState {
   const [state, setState] = useState<LoadingState>({ realPercent: 0, ready: false });

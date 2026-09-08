@@ -66,7 +66,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: showPreloader ? 0 : 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
           className={showPreloader ? "pointer-events-none" : ""}
         >
           {children}
