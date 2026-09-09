@@ -4,7 +4,6 @@ import { ClientShell } from "@/components/layout/ClientShell";
 import { Providers } from "@/components/layout/Providers";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
 import { LocalBusinessSchema } from "@/components/analytics/LocalBusinessSchema";
-import { CaptchaGate } from "@/components/ui/CaptchaGate";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
 export const viewport: Viewport = {
@@ -73,9 +72,7 @@ export default function RootLayout({
         <YandexMetrika />
         <ErrorBoundary>
           <Providers>
-            <CaptchaGate>
-              <ClientShell>{children}</ClientShell>
-            </CaptchaGate>
+            <ClientShell>{children}</ClientShell>
           </Providers>
         </ErrorBoundary>
       </body>

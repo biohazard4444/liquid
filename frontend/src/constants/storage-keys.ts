@@ -6,5 +6,4 @@ export const STORAGE_KEYS = {
   SORT_BY: "liquid_sort_by",
   SORT_DIR: "liquid_sort_dir",
   CUSTOMER_DATA: "liquid_customer_data",
-  CAPTCHA_VERIFIED: "liquid_captcha_verified",
 } as const;

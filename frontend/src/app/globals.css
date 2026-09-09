@@ -283,36 +283,3 @@ input[type="range"]::-moz-range-thumb {
 /* DateTimePicker scrollbar hide */
 .dp-scroll::-webkit-scrollbar { display: none; }
 .dp-scroll { scrollbar-width: none; }
-
-/* ── Yandex SmartCaptcha — accent color override ───────────────── */
-.smart-captcha iframe {
-  border-radius: 12px !important;
-}
-
-/* Override checkbox background to accent blue */
-.smart-captcha [class*="Checkbox"] {
-  border-color: #d1d5db !important;
-}
-
-.smart-captcha [class*="Checkbox-Box"],
-.smart-captcha [class*="checkbox-box"] {
-  background-color: var(--accent) !important;
-}
-
-.smart-captcha [class*="Checkbox-Box"] svg,
-.smart-captcha [class*="checkbox-box"] svg {
-  fill: #fff !important;
-}
-
-.smart-captcha [class*="Spinner"],
-.smart-captcha [class*="spinner"] {
-  border-color: var(--accent) !important;
-  border-top-color: transparent !important;
-}
-
-.smart-captcha [class*="View"],
-.smart-captcha [class*="view"] {
-  border-color: #e5e7eb !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-}
