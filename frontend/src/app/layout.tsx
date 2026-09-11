@@ -63,7 +63,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#4DA8E8" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+        <link rel="apple-touch-icon" href="/icons/liquid-pwa-1024.png" />
         <LocalBusinessSchema />
       </head>
       <body className="font-sans text-ink antialiased flex flex-col min-h-screen">

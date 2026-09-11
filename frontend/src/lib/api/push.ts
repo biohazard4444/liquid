@@ -1,7 +1,4 @@
-import { api } from "./client";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+import { API_BASE, api } from "./client";
 
 export async function getVapidKey(): Promise<string> {
   const res = await fetch(`${API_BASE}/push/vapid-key`);
