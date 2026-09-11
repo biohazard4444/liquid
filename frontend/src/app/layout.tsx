@@ -13,7 +13,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://liquid-clean.ru"),
+  metadataBase: new URL("https://liquidclean.ru"),
   title: {
     default: "Клининг Донецк — генеральная уборка квартир | LIQUID",
     template: "%s | LIQUID — клининг в Донецке",
@@ -21,21 +21,19 @@ export const metadata: Metadata = {
   description: "Клининговая компания LIQUID в Донецке. Генеральная уборка квартир и домов по фиксированной цене за м². Работаем по чек-листу, без пропусков и переделок. Быстрый выезд, контроль качества и фотоотчёт. Минимальный заказ — от 7500 ₽.",
   keywords: ["клининг", "уборка", "Донецк", "уборка квартир", "уборка домов", "уборка офисов", "генеральная уборка", "поддерживающая уборка", "уборка после ремонта"],
   icons: {
-    icon: [
-      { url: "/og-image.png", type: "image/png", sizes: "1200x1200" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
-    ],
+    icon: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
+    apple: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
   },
   openGraph: {
     title: "Клининг Донецк — генеральная уборка квартир | LIQUID",
     description: "Клининговая компания LIQUID в Донецке. Генеральная уборка квартир и домов по фиксированной цене за м². Работаем по чек-листу, без пропусков и переделок.",
-    url: "https://liquid-clean.ru",
+    url: "https://liquidclean.ru",
     siteName: "LIQUID",
     locale: "ru_RU",
     type: "website",
     images: [
       {
-        url: "https://liquid-clean.ru/og-image.png",
+        url: "https://liquidclean.ru/og-image.png",
         width: 1200,
         height: 1200,
         alt: "LIQUID — клининг в Донецке",
@@ -49,7 +47,7 @@ export const metadata: Metadata = {
     "twitter:card": "summary_large_image",
     "twitter:title": "Клининг Донецк — генеральная уборка квартир | LIQUID",
     "twitter:description": "Клининговая компания LIQUID в Донецке. Уборка квартир и домов по фиксированной цене за м². Работаем по чек-листу.",
-    "twitter:image": "https://liquid-clean.ru/og-image.png",
+    "twitter:image": "https://liquidclean.ru/og-image.png",
   },
 };
 

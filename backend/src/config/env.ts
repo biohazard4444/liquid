@@ -15,7 +15,7 @@ const baseSchema = z.object({
   SWAGGER_SERVER_URL: z.string().optional(),
   VAPID_PUBLIC_KEY: z.string().min(1),
   VAPID_PRIVATE_KEY: z.string().min(1),
-  VAPID_SUBJECT: z.string().default("mailto:admin@liquid-clean.ru"),
+  VAPID_SUBJECT: z.string().default("mailto:admin@liquidclean.ru"),
 });
 
 const envSchema = baseSchema.refine(

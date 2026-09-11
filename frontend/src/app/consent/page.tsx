@@ -8,11 +8,11 @@ import { EMAIL } from "@/constants/contacts";
 export const metadata: Metadata = {
   title: "Согласие на обработку данных | LIQUID",
   description: "Согласие на обработку персональных данных клининговой компании LIQUID в Донецке. Какие данные мы собираем и как их используем.",
-  alternates: { canonical: "https://liquid-clean.ru/consent" },
+  alternates: { canonical: "https://liquidclean.ru/consent" },
   openGraph: {
     title: "Согласие на обработку данных | LIQUID",
     description: "Согласие на обработку персональных данных клининговой компании LIQUID в Донецке.",
-    url: "https://liquid-clean.ru/consent",
+    url: "https://liquidclean.ru/consent",
   },
 };
 

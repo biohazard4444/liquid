@@ -5,11 +5,11 @@ import CheckoutClient from "./CheckoutClient";
 export const metadata: Metadata = {
   title: "Рассчитать стоимость уборки | LIQUID",
   description: "Калькулятор стоимости клининга в Донецке. Рассчитайте цену за 30 секунд: выберите тип уборки, площадь и дополнительные услуги. Фиксированная цена без скрытых платежей.",
-  alternates: { canonical: "https://liquid-clean.ru/checkout" },
+  alternates: { canonical: "https://liquidclean.ru/checkout" },
   openGraph: {
     title: "Рассчитать стоимость уборки | LIQUID",
     description: "Калькулятор стоимости клининга в Донецке. Рассчитайте цену за 30 секунд.",
-    url: "https://liquid-clean.ru/checkout",
+    url: "https://liquidclean.ru/checkout",
   },
 };
 

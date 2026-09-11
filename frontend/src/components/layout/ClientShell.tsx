@@ -14,9 +14,24 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   const [showPreloader, setShowPreloader] = useState(true);
   const pathname = usePathname();
 
-  // Register Service Worker for push notifications
+  // Register Service Worker and play the custom sound while this page is open.
   useEffect(() => {
     registerServiceWorker();
+
+    const handleServiceWorkerMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "LIQUID_PUSH_RECEIVED") return;
+
+      const audio = new Audio("/notification.mp3");
+      audio.volume = 0.8;
+      void audio.play().catch(() => {
+        // Browsers can block autoplay until the visitor has interacted with the page.
+      });
+    };
+
+    navigator.serviceWorker?.addEventListener("message", handleServiceWorkerMessage);
+    return () => {
+      navigator.serviceWorker?.removeEventListener("message", handleServiceWorkerMessage);
+    };
   }, []);
 
   useEffect(() => {

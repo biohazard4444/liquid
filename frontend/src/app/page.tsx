@@ -7,7 +7,7 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://liquid-clean.ru" },
+  alternates: { canonical: "https://liquidclean.ru" },
 };
 
 export default function HomePage() {

@@ -30,7 +30,16 @@ self.addEventListener("push", (event) => {
     vibrate: [100, 50, 100],
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  const showNotification = self.registration.showNotification(title, options);
+  const notifyOpenPages = self.clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((clients) => {
+      for (const client of clients) {
+        client.postMessage({ type: "LIQUID_PUSH_RECEIVED" });
+      }
+    });
+
+  event.waitUntil(Promise.all([showNotification, notifyOpenPages]));
 });
 
 // Handle notification click

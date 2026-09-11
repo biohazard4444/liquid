@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 
-const BASE_URL = "https://liquid-clean.ru";
+const BASE_URL = "https://liquidclean.ru";
 
 // Use build time as lastModified — avoids Google seeing constant changes
 const BUILD_DATE = new Date();

@@ -1,7 +1,7 @@
 import { PHONE_RAW, EMAIL, CHANNEL_URL, SUPPORT_URL } from "../../constants/contacts";
 import { MIN_ORDER_PRICE } from "@shared/pricing";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://liquid-clean.ru";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://liquidclean.ru";
 
 export function LocalBusinessSchema() {
   const schema = {
