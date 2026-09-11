@@ -1,7 +1,19 @@
 // SHARED: используется и клиентским сайтом (app/checkout), и админкой (app/admin) — менять с осторожностью
 import { STORAGE_KEYS } from "@/constants/storage-keys";
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+function getDefaultApiBase() {
+  if (typeof window === "undefined") return "http://localhost:4000/api/v1";
+
+  const { protocol, hostname } = window.location;
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return "http://localhost:4000/api/v1";
+  }
+
+  // Allows a phone on the same Wi-Fi to use the computer's LAN address.
+  return `${protocol}//${hostname}:4000/api/v1`;
+}
+
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? getDefaultApiBase();
 
 // ─── Role Storage (in sessionStorage — not a secret, just UI state) ─────────
 

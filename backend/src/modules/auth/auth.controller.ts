@@ -23,10 +23,12 @@ import {
  * only, reducing the attack surface if an XSS vector is ever found in another
  * part of the app.
  */
+const IS_SECURE_COOKIE = config.NODE_ENV === "production";
+
 const REFRESH_COOKIE_OPTIONS = {
   path: `${API_PREFIX}/auth`,
   httpOnly: true,
-  secure: true,
+  secure: IS_SECURE_COOKIE,
   sameSite: "lax" as const,
   maxAge: REFRESH_TOKEN_TTL_SECONDS,
 };
@@ -34,7 +36,7 @@ const REFRESH_COOKIE_OPTIONS = {
 const ACCESS_COOKIE_OPTIONS = {
   path: "/",
   httpOnly: true,
-  secure: true,
+  secure: IS_SECURE_COOKIE,
   sameSite: "lax" as const,
   maxAge: ACCESS_TOKEN_TTL_SECONDS,
 };
@@ -297,7 +299,7 @@ export async function logoutHandler(
 
   // Always clear the cookie, even if no token was present.
   clearRefreshCookie(reply);
-  void reply.clearCookie("accessToken", { path: "/", secure: true, httpOnly: true, sameSite: "lax" });
+  void reply.clearCookie("accessToken", { path: "/", secure: IS_SECURE_COOKIE, httpOnly: true, sameSite: "lax" });
 
   return reply.code(200).send({
     statusCode: 200,

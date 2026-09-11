@@ -44,7 +44,16 @@ export async function buildApp() {
   await app.register(helmet);
   await app.register(compress, { encodings: ["gzip", "br", "deflate"] });
   await app.register(cors, {
-    origin: corsOrigins,
+    origin: config.NODE_ENV === "development"
+      ? (origin, callback) => {
+          // Permit localhost and private LAN addresses while testing from a phone.
+          if (!origin || /^http:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+):\d+$/.test(origin)) {
+            callback(null, true);
+            return;
+          }
+          callback(new Error("Origin is not allowed"), false);
+        }
+      : corsOrigins,
     credentials: true
   });
   await app.register(rateLimit, {
