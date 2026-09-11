@@ -12,13 +12,14 @@ RUN npx prisma generate
 
 # Build
 FROM base AS builder
-WORKDIR /app
+WORKDIR /app/backend
 COPY --from=deps /app/node_modules ./node_modules
-COPY backend/ .
-COPY shared/ ./shared/
-# Allow imports outside package root for shared module
-RUN sed -i 's/"module": "NodeNext"/"module": "ESNext"/' tsconfig.json && \
-    sed -i 's/"moduleResolution": "NodeNext"/"moduleResolution": "bundler"/' tsconfig.json
+COPY backend/ ./
+COPY shared/ ../shared/
+# Keep the repository layout intact so backend imports from ../shared resolve
+# during compilation and in the compiled output.
+RUN sed -i 's/"rootDir": "."/"rootDir": ".."/' tsconfig.json && \
+    sed -i 's#"shared/\*\*/\*.ts"#"../shared/**/*.ts"#' tsconfig.json
 RUN npm run build
 
 # Production
@@ -32,8 +33,8 @@ RUN adduser --system --uid 1001 liquid
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/prisma ./prisma
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/package.json ./
+COPY --from=builder /app/backend/dist ./dist
+COPY --from=builder /app/backend/package.json ./
 
 # Keep SQLite database directory writable
 RUN mkdir -p /app/prisma && chown -R liquid:nodejs /app/prisma
@@ -42,4 +43,4 @@ USER liquid
 
 EXPOSE 4000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed && node dist/src/server.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed && node dist/backend/src/server.js"]
