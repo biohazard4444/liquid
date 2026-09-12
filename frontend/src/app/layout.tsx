@@ -10,6 +10,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -65,7 +69,6 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <head>
-        <meta name="theme-color" content="#4DA8E8" />
         <LocalBusinessSchema />
       </head>
       <body className="font-sans text-ink antialiased flex flex-col min-h-screen">
