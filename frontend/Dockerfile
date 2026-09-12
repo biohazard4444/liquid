@@ -35,6 +35,10 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/next.config.ts ./
 
+# Next.js creates its image-optimization cache at runtime.  The service runs
+# as the unprivileged `liquid` user, so grant it ownership of the build output.
+RUN chown -R liquid:nodejs /app/.next
+
 USER liquid
 
 EXPOSE 3000
