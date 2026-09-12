@@ -14,6 +14,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://liquidclean.ru"),
+  manifest: "/manifest.json",
   title: {
     default: "Клининг Донецк — генеральная уборка квартир | LIQUID",
     template: "%s | LIQUID — клининг в Донецке",
@@ -21,8 +22,13 @@ export const metadata: Metadata = {
   description: "Клининговая компания LIQUID в Донецке. Генеральная уборка квартир и домов по фиксированной цене за м². Работаем по чек-листу, без пропусков и переделок. Быстрый выезд, контроль качества и фотоотчёт. Минимальный заказ — от 7500 ₽.",
   keywords: ["клининг", "уборка", "Донецк", "уборка квартир", "уборка домов", "уборка офисов", "генеральная уборка", "поддерживающая уборка", "уборка после ремонта"],
   icons: {
-    icon: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
-    apple: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
+    icon: [{ url: "/icons/liquid-pwa-1024.png", type: "image/png", sizes: "1024x1024" }],
+    apple: [{ url: "/icons/liquid-pwa-1024.png", type: "image/png", sizes: "1024x1024" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "LIQUID",
   },
   openGraph: {
     title: "Клининг Донецк — генеральная уборка квартир | LIQUID",
@@ -59,11 +65,7 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <head>
-        <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#4DA8E8" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <link rel="apple-touch-icon" href="/icons/liquid-pwa-1024.png" />
         <LocalBusinessSchema />
       </head>
       <body className="font-sans text-ink antialiased flex flex-col min-h-screen">

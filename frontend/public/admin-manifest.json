@@ -1,0 +1,20 @@
+{
+  "name": "LIQUID Admin",
+  "short_name": "LIQUID Admin",
+  "description": "Панель управления LIQUID",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111827",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/liquid-pwa-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

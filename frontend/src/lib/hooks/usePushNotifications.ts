@@ -4,7 +4,17 @@ import { useState, useEffect, useCallback } from "react";
 import { registerServiceWorker } from "@/lib/sw-register";
 import { getVapidKey, subscribePush, unsubscribePush } from "@/lib/api/push";
 
-type PushStatus = "unsupported" | "denied" | "default" | "subscribed" | "unsubscribed";
+type PushStatus = "unsupported" | "needs_install" | "denied" | "default" | "subscribed" | "unsubscribed";
+
+function isAppleMobileDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function isStandaloneApp() {
+  return window.matchMedia("(display-mode: standalone)").matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
 
 function urlBase64ToUint8Array(base64String: string): BufferSource {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -27,12 +37,13 @@ export function usePushNotifications() {
     async function checkStatus() {
       if (
         typeof window === "undefined" ||
+        !window.isSecureContext ||
         !("Notification" in window) ||
         !("serviceWorker" in navigator) ||
         !("PushManager" in window)
       ) {
         setIsSupported(false);
-        setStatus("unsupported");
+        setStatus(isAppleMobileDevice() && !isStandaloneApp() ? "needs_install" : "unsupported");
         setIsLoading(false);
         return;
       }
@@ -48,7 +59,8 @@ export function usePushNotifications() {
 
       // Check existing subscription
       try {
-        const reg = await navigator.serviceWorker.ready;
+        const reg = await registerServiceWorker();
+        if (!reg) throw new Error("Service worker registration failed");
         const sub = await reg.pushManager.getSubscription();
         setStatus(sub ? "subscribed" : "unsubscribed");
       } catch {
