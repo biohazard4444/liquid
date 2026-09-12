@@ -160,6 +160,20 @@ export function ClientSlotPicker({
           <span className="text-accent">*</span>
         </p>
 
+        <div
+          className={`mb-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
+            selectedTime
+              ? "border-accent/25 bg-accent/5 text-ink-light"
+              : "border-accent/40 bg-accent/10 text-ink"
+          }`}
+          aria-live="polite"
+        >
+          <Clock className="h-4 w-4 shrink-0 text-accent" />
+          {selectedTime
+            ? <>Выбрано время: <strong className="text-ink">{selectedTime}</strong>. Нажмите на другой свободный слот, чтобы изменить.</>
+            : <>Нажмите на удобное свободное время ниже, чтобы продолжить оформление.</>}
+        </div>
+
         {slots.length === 0 ? (
           <p className="text-sm text-gray-400 text-center py-6">
             Нет доступных слотов на эту дату
