@@ -7,7 +7,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   manifest: "/admin-manifest.json",
   icons: {
-    icon: [{ url: "/icons/liquid-pwa-1024.png", type: "image/png", sizes: "1024x1024" }],
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "2000x2000" }],
     apple: [{ url: "/icons/liquid-pwa-1024.png", type: "image/png", sizes: "1024x1024" }],
   },
   appleWebApp: {
