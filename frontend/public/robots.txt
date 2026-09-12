@@ -4,4 +4,4 @@ Disallow: /admin/
 Disallow: /worker/
 Disallow: /api/
 
-Sitemap: https://liquid-clean.ru/sitemap.xml
+Sitemap: https://liquidclean.ru/sitemap.xml
