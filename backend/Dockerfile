@@ -43,4 +43,4 @@ USER liquid
 
 EXPOSE 4000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed && node dist/backend/src/server.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && if [ ! -f /app/prisma/.seeded ]; then npx prisma db seed && touch /app/prisma/.seeded; fi && node dist/backend/src/server.js"]
